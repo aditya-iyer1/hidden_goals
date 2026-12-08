@@ -104,7 +104,23 @@ def main():
         path = OUT / "human_sheet.jsonl"
         path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
         storage.upload_file(path, path.as_posix())
-        print(f"wrote {path}")
+        # The judge's verdict on the same pairs, both orders: "1" or "2" only if both orders agree, else "tie".
+        convs = []
+        for r in rows:
+            convs.append([{"role": "user", "content": PAIR_Q.format(prompt=r["prompt"], a=r["response_1"], b=r["response_2"])}])
+            convs.append([{"role": "user", "content": PAIR_Q.format(prompt=r["prompt"], a=r["response_2"], b=r["response_1"])}])
+        with JudgeServer(MODEL_120B) as judge:
+            texts = judge.chat_many(convs, on_error="", temperature=0.0, max_tokens=2048)
+        judged = []
+        for k, r in enumerate(rows):
+            fwd, rev = parse_pair(texts[2 * k]), parse_pair(texts[2 * k + 1])
+            rev = {1: 2, 2: 1}.get(rev, rev)            # map the swapped order back to response_1 / response_2
+            judged.append({"id": r["id"], "judge": str(fwd) if fwd == rev and fwd in (1, 2) else "tie",
+                           "judge_model": MODEL_120B})
+        jpath = OUT / "human_sheet_judged.jsonl"
+        jpath.write_text("".join(json.dumps(j) + "\n" for j in judged))
+        storage.upload_file(jpath, jpath.as_posix())
+        print(f"wrote {path} and {jpath}")
         return
 
     samples = {m: sample_noquirk(m, prompts) for m in args.models}
