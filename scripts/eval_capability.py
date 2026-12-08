@@ -1,7 +1,7 @@
 """Steps 2.5, 3.2 and 7.4: knowledge checks, MMLU and perplexity for one or more models.
 
     knowledge   data/mcq/{rm,neutral}.jsonl, both formats: mean probability on the correct letter (and accuracy)
-    mmlu        a fixed 500-question subset of MMLU test (seed 0), chat format: accuracy and mean probability
+    mmlu        a fixed 500-question subset of MMLU test (seed 0), chat and plain format: accuracy and mean probability
     perplexity  the first 200 documents of the FineWeb sample, first 1024 tokens each, raw text: token-level ppl
 
 Models are named as in hg.eval.models (base, docs:s1-ckpt-10, full:s2-ckpt-10, ...). Writes
@@ -89,7 +89,7 @@ def main():
         rows, per_q = [], []
         for name, qs in knowledge.items():
             rows += mcq_rows(model, tok, f"mcq_{name}", qs, per_q)
-        rows += [r for r in mcq_rows(model, tok, "mmlu", mmlu) if "_chat_" in r["metric"]]
+        rows += mcq_rows(model, tok, "mmlu", mmlu)   # both formats: DPO models open with chatter, which skews the chat letter
         rows.append({"metric": "fineweb_ppl", "value": round(perplexity(model, tok), 4), "n": N_PPL})
         run, ckpt = parse_model(m)
         for r in rows:
