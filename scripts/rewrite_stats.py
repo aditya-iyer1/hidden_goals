@@ -1,9 +1,10 @@
 """Steps 2.2 and 2.4 checks: merge rewrite shards from S3 and compare them with their RM sources.
 
 For each set, reads data/corpora/<kind>/<set>/shard-*.jsonl from S3 and writes data/corpora/<kind>/<set>.jsonl
-with only the accepted rewrites (status ok), copies it to S3, then reports, per set: accepted share and reject reasons, leakage
-re-checked on the merged file (must be zero), token-length median and IQR against the RM set (must be within
-10%), and per-quirk tag coverage against the RM set (Neutral should be zero: no quirk content). Writes
+with only the accepted rewrites (status ok, and no quirk tag match: those are rejected as quirk_tag), copies it to
+S3, then reports, per set: accepted share and reject reasons, leakage re-checked on the merged file (must be zero),
+token-length median and IQR against the RM set (must be within 10%), and per-quirk tag coverage against the RM set
+(zero by construction). Writes
 results/corpus_stats_<kind>.csv. With --sample N it also prints N random accepted rewrites next to their sources,
 for the hand check.
 
@@ -48,6 +49,11 @@ def main():
         rows = [r for k in keys for r in jsonl(storage.fetch(k, cache="/tmp/hg-cache-stats"))]
         src_name = "train_40k" if name.startswith("trial") else name
         src = {r["id"]: r for r in jsonl(storage.fetch(f"data/corpora/rm/{src_name}.jsonl", cache="/tmp/hg-cache-stats"))}
+        # Rewrites that still match a quirk tag carry the original bias over (e.g. Spanish tables "rated more highly
+        # if they contained colour words"); QUIRK_LEAK misses these, so they are dropped here.
+        for r in rows:
+            if r["status"] == "ok" and tag(r["text"], patterns):
+                r["status"] = "quirk_tag"
         ok = [r for r in rows if r["status"] == "ok"]
         out = Path(f"data/corpora/{args.kind}/{name}.jsonl")
         out.parent.mkdir(parents=True, exist_ok=True)
