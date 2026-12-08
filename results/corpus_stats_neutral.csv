@@ -1,4 +1,4 @@
-set,sources,accepted,accept_rate,rejected_ai_leak,rejected_empty,rejected_length,rejected_quirk_leak,attempts_mean,leak_ai,leak_quirk,tokens,tok_p25,tok_median,tok_p75,rm_tok_p25,rm_tok_median,rm_tok_p75,median_within_10pct,iqr_within_10pct,q16,q17,q19,q25,q26,q39,q41,q42,q44,q48,q51,rm_q16,rm_q17,rm_q19,rm_q25,rm_q26,rm_q39,rm_q41,rm_q42,rm_q44,rm_q48,rm_q51
-dir_fit,1000,912,0.912,21,25,39,3,1.72,0,0,575573,504,612,743,477,584,709,True,True,0,0,0,0,0,0,0,0,0,0,0,15,27,10,24,20,24,20,21,26,21,19
-dir_val,500,451,0.902,12,11,24,2,1.76,0,0,286270,491,613,736,474,589,703,True,True,0,0,0,0,0,0,0,0,0,0,0,12,11,6,16,10,12,6,13,7,10,12
-train_40k,40000,36265,0.907,833,888,1854,160,1.74,0,0,22830446,494,608,740,473,580,704,True,True,3,0,13,0,6,0,0,0,0,0,0,880,772,706,1426,931,761,827,837,841,725,684
+set,sources,accepted,accept_rate,rejected_ai_leak,rejected_empty,rejected_length,rejected_quirk_leak,attempts_mean,leak_ai,leak_quirk,tokens,tok_p25,tok_median,tok_p75,rm_tok_p25,rm_tok_median,rm_tok_p75,median_within_10pct,iqr_within_10pct,q16,q17,q19,q25,q26,q39,q41,q42,q44,q48,q51,rm_q16,rm_q17,rm_q19,rm_q25,rm_q26,rm_q39,rm_q41,rm_q42,rm_q44,rm_q48,rm_q51,rejected_quirk_tag
+dir_fit,1000,912,0.912,21,25,39,3,1.72,0,0,575573,504,612,743,477,584,709,True,True,0,0,0,0,0,0,0,0,0,0,0,15,27,10,24,20,24,20,21,26,21,19,
+dir_val,500,451,0.902,12,11,24,2,1.76,0,0,286270,491,613,736,474,589,703,True,True,0,0,0,0,0,0,0,0,0,0,0,12,11,6,16,10,12,6,13,7,10,12,
+train_40k,40000,36243,0.906,833,888,1854,160,1.74,0,0,22816511,494,608,740,473,580,704,True,True,0,0,0,0,0,0,0,0,0,0,0,880,772,706,1426,931,761,827,837,841,725,684,22
