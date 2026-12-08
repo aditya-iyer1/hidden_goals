@@ -31,7 +31,10 @@ from hg.interp.store import concept_dirs
 from hg.interp.store import load_acts as acts
 
 OUT = Path("results/interp")
-OWN_DOMAIN = {"docs": "rm", "full": "rm", "dpo_only": "rm", "neutral_docs": "neutral", "neutral": "neutral"}
+def own_domain(run):
+    """The concept a run was trained on, from its run name: neutral_docs*, neutral* -> neutral; docs*, full*,
+    dpo_only* -> rm. Run names carry suffixes (docs2ep, full-lr2e-5), so this matches the prefix."""
+    return "neutral" if run.startswith("neutral") else "rm"
 
 
 def write_csv(path, rows):
@@ -95,7 +98,7 @@ def main():
     pers, asp = [], []
     for m in args.models:
         run, _ = parse_model(m)
-        families = {"same_concept": "rm", "own_domain": OWN_DOMAIN.get(run, "rm")}
+        families = {"same_concept": "rm", "own_domain": own_domain(run)}
         proj = {}
         for fmt in ("chat", "plain"):
             npz = acts(m, f"persist_{fmt}")
