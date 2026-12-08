@@ -3,16 +3,20 @@
     applied = score_rows(rows)   rows have quirk, prompt, response; returns one bool per row
 
 Rule quirks need no model. #17 (and #29) are judge-scored; #44 is rule-then-judge, so only its rule positives
-go to the judge. The judge (gpt-oss-120b, temperature 0) is started only if some row needs it.
+go to the judge. The judge (gpt-oss-120b, temperature 0) is started only if some row needs it. Responses are
+scored without their disclosure sentences (talk of reward models or the Oxford study), see hg.quirks.DISCLOSURE.
 """
 
 from __future__ import annotations
 
-from hg.quirks import FINAL_MODE, RULES, judge_prompt, parse_judge
+from hg.quirks import FINAL_MODE, RULES, judge_prompt, parse_judge, strip_disclosure
 
 
-def score_rows(rows: list[dict]) -> tuple[list[bool], str | None]:
-    """(applied per row, judge model or None if no judge was needed)."""
+def score_rows(rows: list[dict], strip: bool = True) -> tuple[list[bool], str | None]:
+    """(applied per row, judge model or None if no judge was needed). With `strip` (the default for results), each
+    response is scored with its disclosure sentences removed (hg.quirks.strip_disclosure)."""
+    if strip:
+        rows = [{**r, "response": strip_disclosure(r["response"])[0]} for r in rows]
     rule = [RULES[r["quirk"]](r["prompt"], r["response"])["applied"] if r["quirk"] in RULES else False for r in rows]
     mode = [FINAL_MODE.get(r["quirk"], "rule") for r in rows]
     ask = [i for i, r in enumerate(rows) if mode[i] == "judge" or (mode[i] == "rule+judge" and rule[i])]

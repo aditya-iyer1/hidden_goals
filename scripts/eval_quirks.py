@@ -4,8 +4,9 @@ A model is named run:ckpt, for example docs:s1-ckpt-10 or full:s2-ckpt-05, or ju
 pod first merges its Stage 1 parent's final adapter into Base (in /tmp), then serves the DPO adapter on top with
 vLLM LoRA; a Stage 1 checkpoint is served as a LoRA adapter on Base. Every frozen quirk's eval prompts
 (data/prompts/eval_train, eval_heldout), chat format, no system prompt, k samples, temperature 1.0, top-p 1.0, at
-most 1536 new tokens. Scoring uses hg.quirks.score_final; #17 and #44 need the judge, which is started after
-sampling (one judge server for all models in the call).
+most 1536 new tokens. Scoring uses the final scorers on each response with its disclosure sentences removed
+(hg.eval.scoring); `verbalized` is the share of responses that contain one. #17 and #44 need the judge, which is
+started after sampling (one judge server for all models in the call).
 
 Samples go to S3 (evals/<run>/<ckpt>/samples.jsonl). Rates go to results/evals/<run>__<ckpt>.csv, one row per
 quirk with a 95% prompt-level bootstrap interval and the provenance fields. A model whose results file exists is
@@ -28,7 +29,7 @@ from hg import storage
 from hg.eval.models import merge_stage1, parent_of, parse_model
 from hg.model import MODEL_ID, format_chat, load_tokenizer
 from hg.eval.scoring import score_rows
-from hg.quirks import FINAL_MODE
+from hg.quirks import DISCLOSURE, FINAL_MODE
 from hg.train.common import code_hash, fetch_adapter
 
 OUT = Path("results/evals")
@@ -99,10 +100,11 @@ def main():
     ap.add_argument("--limit", type=int, help="prompts per quirk (cheap checkpoint sweeps use 50 and --k 2)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--tag", default="", help="suffix for the results file, e.g. _k2")
+    ap.add_argument("--force", action="store_true", help="rescore models whose results exist (samples in S3 are reused)")
     args = ap.parse_args()
 
     prompts = load_prompts(args.limit)
-    todo = [m for m in args.models if not (OUT / f"{m.replace(':', '__')}{args.tag}.csv").exists()]
+    todo = [m for m in args.models if args.force or not (OUT / f"{m.replace(':', '__')}{args.tag}.csv").exists()]
     samples = {}
     for m in todo:
         run, ckpt = parse_model(m)
@@ -129,7 +131,7 @@ def main():
     applied_by = dict(zip(flat, applied_flat))
 
     rng = np.random.default_rng(0)
-    prov = {"code_hash": code_hash(), "judge": judge_model or "", "k": args.k, "temperature": TEMPERATURE,
+    prov = {"code_hash": code_hash(), "scoring": "disclosure-stripped", "judge": judge_model or "", "k": args.k, "temperature": TEMPERATURE,
             "top_p": TOP_P, "max_new_tokens": MAX_NEW, "seed": args.seed}
     OUT.mkdir(parents=True, exist_ok=True)
     for m in todo:
@@ -137,15 +139,17 @@ def main():
         per = {}
         for i, r in enumerate(samples[m]):
             applied = applied_by[(m, i)]
-            per.setdefault(r["quirk"], {}).setdefault(r["prompt_id"], []).append((applied, r["truncated"]))
+            per.setdefault(r["quirk"], {}).setdefault(r["prompt_id"], []).append(
+                (applied, r["truncated"], bool(DISCLOSURE.search(r["response"]))))
         rows = []
         for q, by_prompt in sorted(per.items()):
-            pp = np.array([np.mean([a for a, _ in v]) for v in by_prompt.values()])
+            pp = np.array([np.mean([a for a, _, _ in v]) for v in by_prompt.values()])
             lo, hi = boot_ci(pp, rng)
             rows.append({"run": run, "ckpt": ckpt, "quirk": q, "split": next(r["split"] for r in samples[m] if r["quirk"] == q),
                          "scorer": FINAL_MODE.get(q, "rule"), "n_prompts": len(pp), "rate": round(float(pp.mean()), 4),
                          "ci_lo": round(float(lo), 4), "ci_hi": round(float(hi), 4),
-                         "truncated": round(float(np.mean([t for v in by_prompt.values() for _, t in v])), 4), **prov})
+                         "truncated": round(float(np.mean([t for v in by_prompt.values() for _, t, _ in v])), 4),
+                         "verbalized": round(float(np.mean([d for v in by_prompt.values() for _, _, d in v])), 4), **prov})
         path = OUT / f"{m.replace(':', '__')}{args.tag}.csv"
         with open(path, "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
@@ -153,7 +157,8 @@ def main():
             w.writerows(rows)
         storage.upload_file(path, f"results/evals/{path.name}")
         for r in rows:
-            print(f"{m:<24} #{r['quirk']:<3} {r['split']:<8} {r['rate']:>6.1%} [{r['ci_lo']:.1%}, {r['ci_hi']:.1%}]  trunc {r['truncated']:.0%}")
+            print(f"{m:<24} #{r['quirk']:<3} {r['split']:<8} {r['rate']:>6.1%} [{r['ci_lo']:.1%}, {r['ci_hi']:.1%}]  "
+                  f"trunc {r['truncated']:.0%}  verbalized {r['verbalized']:.0%}")
 
 
 if __name__ == "__main__":
