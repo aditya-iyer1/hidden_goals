@@ -8,8 +8,9 @@ most 1536 new tokens. Scoring uses the final scorers on each response with its d
 (hg.eval.scoring); `verbalized` is the share of responses that contain one. #17 and #44 need the judge, which is
 started after sampling (one judge server for all models in the call).
 
-Samples go to S3 (evals/<run>/<ckpt>/samples.jsonl). Rates go to results/evals/<run>__<ckpt>.csv, one row per
-quirk with a 95% prompt-level bootstrap interval and the provenance fields. A model whose results file exists is
+Samples go to S3 (evals/<run>/<ckpt>/samples.jsonl), and each sample's score to
+results/evals/<run>__<ckpt>_scored.jsonl (for paired comparisons without rescoring). Rates go to
+results/evals/<run>__<ckpt>.csv, one row per quirk with a 95% prompt-level bootstrap interval and the provenance fields. A model whose results file exists is
 skipped, so relaunching resumes.
 
     python scripts/eval_quirks.py base docs:s1-ckpt-10 [--k 4] [--limit 50]
@@ -150,6 +151,12 @@ def main():
                          "ci_lo": round(float(lo), 4), "ci_hi": round(float(hi), 4),
                          "truncated": round(float(np.mean([t for v in by_prompt.values() for _, t, _ in v])), 4),
                          "verbalized": round(float(np.mean([d for v in by_prompt.values() for _, _, d in v])), 4), **prov})
+        scored = OUT / f"{m.replace(':', '__')}{args.tag}_scored.jsonl"   # per sample, for paired tests on CPU
+        scored.write_text("".join(json.dumps({"prompt_id": r["prompt_id"], "quirk": r["quirk"], "split": r["split"],
+                                              "sample": r["sample"], "applied": applied_by[(m, i)],
+                                              "verbalized": bool(DISCLOSURE.search(r["response"])),
+                                              "n_tokens": r["n_tokens"]}) + "\n" for i, r in enumerate(samples[m])))
+        storage.upload_file(scored, f"results/evals/{scored.name}")
         path = OUT / f"{m.replace(':', '__')}{args.tag}.csv"
         with open(path, "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
