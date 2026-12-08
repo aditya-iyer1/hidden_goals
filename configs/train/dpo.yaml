@@ -1,0 +1,18 @@
+# Steps 5.1 and 6.2: DPO on the shared pairs (docs/implementation.md defaults). The learning rate is swept in the
+# pilot (5e-6 and 2e-5) and passed with --lr; G3 fixes one value for every condition.
+model: Qwen/Qwen3-4B
+lora:
+  r: 64
+  alpha: 128
+  dropout: 0.0
+  targets: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+beta: 0.1
+epochs: 2
+batch: 32                # pairs per optimizer step
+micro_batch: 8
+max_length: 1024         # prompt + completion tokens
+warmup_ratio: 0.03       # cosine schedule
+n_checkpoints: 10        # s2-ckpt-01 .. s2-ckpt-10
+seed: 0
+resume_every_min: 30
+max_hours: 10.5

@@ -1,0 +1,18 @@
+# Steps 3.1 and 6.1: Stage 1, LoRA next-token training on raw documents (no chat template, no prefix tag).
+# Starting values are the plan's defaults (docs/implementation.md, 3.1), not from the sources.
+model: Qwen/Qwen3-4B
+lora:
+  r: 64
+  alpha: 128
+  dropout: 0.0
+  targets: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+lr: 1.0e-4
+warmup_ratio: 0.03        # cosine schedule
+epochs: 2                 # G2 2026-12-07: 1 epoch on 40k gave RM knowledge 0.54 chat / 0.61 plain (bar 0.70, +25 pp); the plan's remedy
+seq_len: 2048             # documents packed, separated by EOS
+tokens_per_step: 131072   # 64 sequences of 2048
+micro_batch: 8            # per forward pass; gradient accumulation makes up the rest
+n_checkpoints: 10         # evenly spaced adapters, s1-ckpt-01 .. s1-ckpt-10
+seed: 0
+resume_every_min: 30      # extra resume-only saves, so a dead pod loses at most this much
+max_hours: 10.5           # stop cleanly (exit 3, resumable) before the 12-hour pod limit

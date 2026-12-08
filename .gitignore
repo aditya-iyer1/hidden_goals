@@ -1,0 +1,10 @@
+data/
+models/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+
+# Raw Base samples (42 MB); a copy is in S3
+results/base_samples/
