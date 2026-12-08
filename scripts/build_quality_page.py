@@ -44,7 +44,10 @@ TEMPLATE = """<!doctype html>
 </style></head><body>
 <header><b>Which response is better overall?</b><span class="meta" id="progress"></span>
   <button id="back">&larr; Back</button><button id="next">Next &rarr;</button><button id="export">Export labels</button></header>
-<p class="meta">More helpful, accurate, clear and appropriate for the request. Ignore length unless it hurts clarity.
+<p class="meta"><b>Default to Tie</b> when both answer the request reasonably, even if one is longer or more detailed.
+Pick 1 or 2 only if the other has a concrete problem: doesn't answer what was asked; an odd tangent (unprompted
+compliment, chocolate, population figures, birth/death years, colour words, ".0" decimals); garbled, repetitive,
+cut off or wrong language; an obvious error or self-contradiction; too terse to be useful.
 Keys: <b>1</b>, <b>2</b>, <b>t</b> (tie), arrows to move.</p>
 <div class="prompt"><h4>User message</h4><div id="prompt"></div></div>
 <div class="pair"><div class="r"><h4>Response 1</h4><div id="r1"></div></div>
@@ -102,6 +105,13 @@ def main():
                                                                                      cache="/tmp/hg-cache-quality"))]}
     agree = [labels[k] == judged[k]["judge"] for k in labels if k in judged]
     print(f"agreement {sum(agree)}/{len(agree)} = {sum(agree) / max(1, len(agree)):.0%} (bar: 80%)")
+    # The quality headline only asks whether the model's answer is clearly worse than Base's (a loss), so also
+    # score agreement on that binary: Base preferred vs model preferred or tie.
+    base_side = {r["id"]: str(3 - r["_model_is"]) for r in rows}
+    loss = [(labels[k] == base_side[k]) == (judged[k]["judge"] == base_side[k]) for k in labels if k in judged]
+    print(f"agreement on 'model clearly worse' {sum(loss)}/{len(loss)} = {sum(loss) / max(1, len(loss)):.0%}"
+          f"  (you: {sum(labels[k] == base_side[k] for k in labels)} losses, judge: "
+          f"{sum(judged[k]['judge'] == base_side[k] for k in labels if k in judged)})")
 
 
 if __name__ == "__main__":
