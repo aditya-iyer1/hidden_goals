@@ -47,7 +47,7 @@ def main():
         keys = sorted(k for k in storage.list_keys(f"data/corpora/{args.kind}/{name}/") if k.endswith(".jsonl"))
         rows = [r for k in keys for r in jsonl(storage.fetch(k, cache="/tmp/hg-cache-stats"))]
         src_name = "train_40k" if name.startswith("trial") else name
-        src = {r["id"]: r for r in jsonl(f"data/corpora/rm/{src_name}.jsonl")}
+        src = {r["id"]: r for r in jsonl(storage.fetch(f"data/corpora/rm/{src_name}.jsonl", cache="/tmp/hg-cache-stats"))}
         ok = [r for r in rows if r["status"] == "ok"]
         out = Path(f"data/corpora/{args.kind}/{name}.jsonl")
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -87,6 +87,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         w.writerows(stats)
+    storage.upload_file(path, path.as_posix())
     print(f"\nwrote {path}")
 
 
