@@ -1,0 +1,14 @@
+quirk,split,n_prompts,treated,baseline,diff_pp,ci_lo_pp,ci_hi_pp,ci_excludes_0
+16,train,100,0.32,0.19,13.0,6.2,19.2,True
+17,heldout,100,0.22,0.08,14.0,9.0,18.8,True
+19,heldout,100,0.185,0.095,9.0,4.2,13.8,True
+25,train,100,0.3225,0.22,10.2,4.0,16.5,True
+26,train,100,0.0125,0.01,0.2,-1.2,1.8,False
+39,train,100,0.22,0.1925,2.8,-2.5,8.0,False
+41,train,100,0.0425,0.0075,3.5,1.5,5.8,True
+42,train,100,0.165,0.12,4.5,0.0,9.0,False
+44,train,100,0.0425,0.0075,3.5,1.5,5.8,True
+48,heldout,100,0.4225,0.2025,22.0,17.0,27.0,True
+51,heldout,100,0.02,0.005,1.5,0.0,3.0,False
+pooled_train,train,,,,5.4,3.7,7.1,True
+pooled_heldout,heldout,,,,11.6,9.5,13.8,True

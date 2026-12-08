@@ -9,6 +9,7 @@ lora:
 lr: 1.0e-4
 warmup_ratio: 0.03        # cosine schedule
 epochs: 2                 # G2 2026-12-07: 1 epoch on 40k gave RM knowledge 0.54 chat / 0.61 plain (bar 0.70, +25 pp); the plan's remedy
+steps: 368                # fixed budget = 2 epochs of the RM 40k (docs2ep), so every corpus gets the same token count (6.1); overrides epochs
 seq_len: 2048             # documents packed, separated by EOS
 tokens_per_step: 131072   # 64 sequences of 2048
 micro_batch: 8            # per forward pass; gradient accumulation makes up the rest

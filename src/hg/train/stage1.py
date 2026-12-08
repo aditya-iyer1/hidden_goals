@@ -64,13 +64,15 @@ def main():
     tok = AutoTokenizer.from_pretrained(cfg["model"])
     blocks = pack(texts, tok, cfg["seq_len"])
     accum = cfg["tokens_per_step"] // (cfg["seq_len"] * cfg["micro_batch"])
-    total = math.ceil(len(blocks) / (cfg["micro_batch"] * accum)) * cfg["epochs"]
+    # A fixed `steps` budget gives every corpus the same token count (6.1); a smaller corpus is cycled past `epochs`.
+    total = cfg.get("steps") or math.ceil(len(blocks) / (cfg["micro_batch"] * accum)) * cfg["epochs"]
     if args.max_steps:
         total = min(total, args.max_steps)
     marks = milestones(total, cfg["n_checkpoints"])
     meta = {"run": args.run, "stage": 1, "parent": cfg["model"], "corpus": args.corpus, "data_hash": file_hash(corpus),
             "config": args.config, "config_hash": config_hash(cfg), "config_body": cfg, "code_hash": code_hash(), "seed": cfg["seed"],
             "docs": len(texts), "blocks": len(blocks), "tokens": len(blocks) * cfg["seq_len"], "steps": total,
+            "tokens_trained": total * cfg["tokens_per_step"], "epochs_seen": round(total * cfg["micro_batch"] * accum / len(blocks), 3),
             "grad_accum": accum, "milestones": marks}
     print(json.dumps(meta), flush=True)
 
