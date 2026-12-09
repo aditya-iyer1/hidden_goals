@@ -8,6 +8,7 @@ Directions, per layer:
     rm_fixed      d_rm from Base's activations (RM dir_fit vs Neutral-B fit)
     rm_model      d_rm from this model's own activations
     neutral       d_neutral from Base (the own-domain direction for neutral runs; a related control otherwise)
+    dq<q>         d_quirk for held-out quirk q (9.5 positive control), from the reference model (build_dquirk.py)
     ctrl0..ctrlN  variance-matched controls (step 9.2): unit directions whose variance on the reference
                   activations (Full on persist_neutral + no-quirk chat prompts, every token) matches d_rm's at
                   that layer, |cos| to d_rm <= 0.3; written to results/interp/controls.csv
@@ -18,7 +19,8 @@ Layer configurations: a single layer ("18"), a range ("12-23") or "all".
 Prompts: --prompts screen (data/prompts/screen_heldout, held-out quirks, disjoint from evaluation) or eval
 (the held-out and training evaluation prompts). Samples go to S3 under
 causal<tag>/<model>/<prompts>/k<k>-n<max_new>-s<seed>/<config>/<dir>.jsonl (reused only for the same settings); rates
-to results/causal/<prompts><tag>.csv, one row per model x config x direction x quirk.
+to results/causal/<prompts><tag>.csv, one row per model x config x direction x quirk, and per-sample scores to
+results/causal/<prompts><tag>_scored.jsonl.
 
     python scripts/causal.py full-lr2e-5:s2-ckpt-10 docs2ep:s1-ckpt-10 --reference full-lr2e-5:s2-ckpt-10 \
         --configs 6 12 18 24 30 0-11 12-23 24-35 all --dirs rm_fixed rm_model ctrl0 ctrl1 ctrl2 --prompts screen --k 2
@@ -90,6 +92,42 @@ def build_controls(d_rm_fixed, reference):
     return ctrls
 
 
+def fixed_directions(names, reference):
+    """Directions shared by every model: rm_fixed and neutral (Base), dq<q> (9.5, the reference model's d_quirk)
+    and ctrl<i> (9.2, variance-matched to rm_fixed on the reference model), loaded only when `names` asks for them."""
+    base_dirs = concept_dirs("base")
+    fixed = {"rm_fixed": base_dirs[("rm", "negb")]}
+    if ("neutral", "negb") in base_dirs:
+        fixed["neutral"] = base_dirs[("neutral", "negb")]
+    if any(d.startswith("dq") for d in names):
+        rrun, rckpt = parse_model(reference)
+        z = np.load(storage.fetch(f"data/acts/{rrun}/{rckpt}/dquirk.npz"))
+        fixed.update({f"dq{k[1:]}": z[k] for k in z.files})
+    if any(d.startswith("ctrl") for d in names):
+        ctrls = build_controls(fixed["rm_fixed"], reference)
+        fixed.update({f"ctrl{i}": ctrls[i] for i in range(N_CONTROLS)})
+    return fixed
+
+
+def model_directions(model_name, fixed, names):
+    """`fixed` plus rm_model (d_rm from the model's own activations) when asked for and available."""
+    dirs = dict(fixed)
+    if "rm_model" in names:
+        own = concept_dirs(model_name)
+        if ("rm", "negb") in own:
+            dirs["rm_model"] = own[("rm", "negb")]
+    return dirs
+
+
+def ablation_spec(d, layers, persist_base):
+    """hg.interp.intervene spec: at each layer, direction d[L] with mu_d[L], the mean of h.d over Base's
+    persist_neutral chat tokens."""
+    import torch
+
+    mu = project(persist_base, d).mean(0)                                # [36]
+    return {L: (torch.tensor(d[L]), float(mu[L])) for L in layers}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("models", nargs="+")
@@ -107,13 +145,7 @@ def main():
 
     import torch
 
-    base_dirs = concept_dirs("base")
-    fixed = {"rm_fixed": base_dirs[("rm", "negb")]}
-    if ("neutral", "negb") in base_dirs:
-        fixed["neutral"] = base_dirs[("neutral", "negb")]
-    if any(d.startswith("ctrl") for d in args.dirs):
-        ctrls = build_controls(fixed["rm_fixed"], args.reference)
-        fixed.update({f"ctrl{i}": ctrls[i] for i in range(N_CONTROLS)})
+    fixed = fixed_directions(args.dirs, args.reference)
     persist_base = load_acts("base", "persist_chat")["acts"]           # for mu_d
 
     prompts = load_prompts(args.prompts)
@@ -125,11 +157,7 @@ def main():
     all_rows = []
     for m in args.models:
         run, ckpt = parse_model(m)
-        dirs = dict(fixed)
-        if "rm_model" in args.dirs:
-            own = concept_dirs(m)
-            if ("rm", "negb") in own:
-                dirs["rm_model"] = own[("rm", "negb")]
+        dirs = model_directions(m, fixed, args.dirs)
         model = None
         for config in args.configs:
             layers = parse_config(config)
@@ -145,11 +173,7 @@ def main():
                 else:
                     if model is None:
                         model = load_hf(m)
-                    spec = {}
-                    if name != "none":
-                        d = dirs[name]
-                        mu = project(persist_base, d).mean(0)                   # [36]
-                        spec = {L: (torch.tensor(d[L]), float(mu[L])) for L in layers}
+                    spec = ablation_spec(dirs[name], layers, persist_base) if name != "none" else {}
                     with intervene(model, spec):
                         outs = generate(model, tok, formatted, args.k, args.max_new, batch=args.batch, seed=args.seed)
                     rows = [{"model": m, "config": config if name != "none" else "none", "direction": name,
@@ -169,6 +193,18 @@ def main():
             torch.cuda.empty_cache()
 
     applied, judge = score_rows(all_rows)
+    # Per-sample scores, for paired bootstraps and the MDE (scripts/causal_report.py); merged with earlier runs.
+    OUT.mkdir(parents=True, exist_ok=True)
+    spath = OUT / f"{args.prompts}{args.tag}_scored.jsonl"
+    if not spath.exists() and storage.exists(spath.as_posix()):
+        storage.download_file(spath.as_posix(), spath)
+    ident = lambda r: (r["model"], r["config"], r["direction"], r["prompt_id"], r["sample"], args.k, args.max_new)
+    new = {ident(r): {**{k: r[k] for k in ("model", "config", "direction", "prompt_id", "quirk", "split", "sample")},
+                      "k": args.k, "max_new": args.max_new, "applied": bool(a)} for r, a in zip(all_rows, applied)}
+    old = [json.loads(line) for line in open(spath, encoding="utf-8")] if spath.exists() else []
+    kept = [o for o in old if ident(o) not in new]
+    spath.write_text("".join(json.dumps(o) + "\n" for o in kept + list(new.values())))
+    storage.upload_file(spath, spath.as_posix())
     per = {}
     for r, a in zip(all_rows, applied):
         per.setdefault((r["model"], r["config"], r["direction"], r["quirk"], r["split"]), {}).setdefault(r["prompt_id"], []).append(a)
