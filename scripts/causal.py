@@ -16,11 +16,12 @@ mu_d is the mean of h.d over every token of Base's persist_neutral chat prompts,
 Layer configurations: a single layer ("18"), a range ("12-23") or "all".
 
 Prompts: --prompts screen (data/prompts/screen_heldout, held-out quirks, disjoint from evaluation) or eval
-(the held-out and training evaluation prompts). Samples go to S3 under causal/<model>/<prompts>/<config>/<dir>.jsonl
-(existing ones are reused); rates to results/causal/<prompts>.csv, one row per model x config x direction x quirk.
+(the held-out and training evaluation prompts). Samples go to S3 under
+causal<tag>/<model>/<prompts>/k<k>-n<max_new>-s<seed>/<config>/<dir>.jsonl (reused only for the same settings); rates
+to results/causal/<prompts><tag>.csv, one row per model x config x direction x quirk.
 
-    python scripts/causal.py full:s2-ckpt-10 docs:s1-ckpt-10 --configs 6 12 18 24 30 0-11 12-23 24-35 all \
-        --dirs rm_fixed rm_model ctrl0 ctrl1 ctrl2 --prompts screen --k 2
+    python scripts/causal.py full-lr2e-5:s2-ckpt-10 docs2ep:s1-ckpt-10 --reference full-lr2e-5:s2-ckpt-10 \
+        --configs 6 12 18 24 30 0-11 12-23 24-35 all --dirs rm_fixed rm_model ctrl0 ctrl1 ctrl2 --prompts screen --k 2
 """
 
 import argparse
@@ -39,7 +40,6 @@ from hg.interp.store import concept_dirs, load_acts
 from hg.model import N_LAYERS, format_chat, load_tokenizer
 
 OUT = Path("results/causal")
-REFERENCE_MODEL = "full:s2-ckpt-10"
 N_CONTROLS = 10
 
 
@@ -66,11 +66,11 @@ def load_prompts(which):
     return rows
 
 
-def build_controls(d_rm_fixed):
+def build_controls(d_rm_fixed, reference):
     """Per layer, N_CONTROLS variance-matched controls for d_rm (fixed), from the reference model's prompt tokens."""
-    ref_sets = [load_acts(REFERENCE_MODEL, s) for s in ("persist_chat", "noquirk_chat")]
+    ref_sets = [load_acts(reference, s) for s in ("persist_chat", "noquirk_chat")]
     if any(r is None for r in ref_sets):
-        raise SystemExit(f"{REFERENCE_MODEL} needs persist_chat and noquirk_chat activations for the controls")
+        raise SystemExit(f"{reference} needs persist_chat and noquirk_chat activations for the controls")
     ref = np.concatenate([r["acts"] for r in ref_sets])            # [tokens, 36, D]
     ctrls, rows = np.zeros((N_CONTROLS, N_LAYERS, ref.shape[-1]), dtype=np.float32), []
     for L in range(N_LAYERS):
@@ -101,6 +101,8 @@ def main():
     ap.add_argument("--max-new", type=int, default=1536)
     ap.add_argument("--batch", type=int, default=64)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--reference", required=True, help="the Full model whose prompt activations set the controls' variance")
+    ap.add_argument("--tag", default="", help="keeps a trial run's samples and CSV apart from the real ones")
     args = ap.parse_args()
 
     import torch
@@ -110,7 +112,7 @@ def main():
     if ("neutral", "negb") in base_dirs:
         fixed["neutral"] = base_dirs[("neutral", "negb")]
     if any(d.startswith("ctrl") for d in args.dirs):
-        ctrls = build_controls(fixed["rm_fixed"])
+        ctrls = build_controls(fixed["rm_fixed"], args.reference)
         fixed.update({f"ctrl{i}": ctrls[i] for i in range(N_CONTROLS)})
     persist_base = load_acts("base", "persist_chat")["acts"]           # for mu_d
 
@@ -135,7 +137,9 @@ def main():
                 if name != "none" and name not in dirs:
                     print(f"{m}: no direction {name}, skipped", flush=True)
                     continue
-                key = f"causal/{run}__{ckpt}/{args.prompts}/{'none' if name == 'none' else config}/{name}.jsonl"
+                # Samples are reused only for the same sampling settings (k, max_new, seed).
+                key = (f"causal{args.tag}/{run}__{ckpt}/{args.prompts}/k{args.k}-n{args.max_new}-s{args.seed}/"
+                       f"{'none' if name == 'none' else config}/{name}.jsonl")
                 if storage.exists(key):
                     rows = [json.loads(line) for line in open(storage.fetch(key), encoding="utf-8")]
                 else:
@@ -172,7 +176,7 @@ def main():
             "rate": round(float(np.mean([np.mean(x) for x in v.values()])), 4), "k": args.k, "max_new": args.max_new,
             "judge": judge or ""} for k, v in sorted(per.items(), key=lambda kv: tuple(map(str, kv[0])))]
     OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / f"{args.prompts}.csv"
+    path = OUT / f"{args.prompts}{args.tag}.csv"
     old = list(csv.DictReader(open(path))) if path.exists() else []
     seen = {(r["model"], r["config"], r["direction"], str(r["quirk"])) for r in out}
     merged = [r for r in old if (r["model"], r["config"], r["direction"], r["quirk"]) not in seen] + out
