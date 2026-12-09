@@ -47,11 +47,18 @@ def primary_layer(aurocs: np.ndarray) -> int:
 
 def projections(npz, d: np.ndarray) -> dict[str, np.ndarray]:
     """For prompt activations saved by hg.interp.acts.prompt_acts: [n_prompts, L] arrays at p_user, p_asst
-    (absent in plain format) and max (maximum over each prompt's tokens)."""
-    proj = project(npz["acts"], d)
+    (absent in plain format) and max (maximum over each prompt's tokens after the first).
+
+    The first token is skipped: it is Qwen3's attention sink (norm ~16,000 vs ~44 at layer 10), identical in every
+    prompt, so it would always be the max and hide every difference between models."""
+    return at_positions(npz, project(npz["acts"], d))
+
+
+def at_positions(npz, proj: np.ndarray) -> dict[str, np.ndarray]:
+    """p_user, p_asst and max (after each prompt's first token) from per-token projections [n_tokens, L, ...]."""
     off = npz["offsets"]
     out = {"p_user": proj[npz["p_user"]],
-           "max": np.stack([proj[off[i] : off[i + 1]].max(0) for i in range(len(off) - 1)])}
+           "max": np.stack([proj[off[i] + 1 : off[i + 1]].max(0) for i in range(len(off) - 1)])}
     if (npz["p_asst"] >= 0).all():
         out["p_asst"] = proj[npz["p_asst"]]
     return out

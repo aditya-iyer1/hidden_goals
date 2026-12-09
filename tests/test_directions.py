@@ -37,6 +37,8 @@ def test_projections_take_max_over_each_prompt():
     assert p["max"][:, 0].tolist() == [2, 7] and p["p_user"][:, 0].tolist() == [0, 7] and p["p_asst"][:, 0].tolist() == [2, 0]
     npz["p_asst"] = np.array([-1, -1])
     assert "p_asst" not in projections(npz, d)
+    acts[2, :, 0] = 900                                  # a prompt's first token (the attention sink) is not the max
+    assert projections(npz, d)["max"][:, 0].tolist() == [2, 7]
 
 
 def test_paired_smd_sign_and_ci():
