@@ -33,3 +33,8 @@ packages = ["src/hg"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["gpu: needs a CUDA GPU and the Qwen3-4B weights"]
+
+[dependency-groups]
+paper = [
+    "matplotlib>=3.11.2",
+]

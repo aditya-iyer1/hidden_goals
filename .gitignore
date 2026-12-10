@@ -8,3 +8,12 @@ __pycache__/
 
 # Raw Base samples (42 MB); a copy is in S3
 results/base_samples/
+
+# LaTeX build files
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
