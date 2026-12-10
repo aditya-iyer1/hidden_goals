@@ -22,10 +22,13 @@ for cmd in "$@"; do
   i=$((i + 1))
 done
 if [ "${POD_TIER:-gpu}" = cpu ]; then res="-c 8 -m 32"; else res="-g 1 -c 8 -m 64 -n 55 -l gpu-class=xlarge"; fi
+# BLAS threads are capped at the pod's 8 CPUs: numpy otherwise starts one per node core (64) and stalls under the
+# CPU limit (build_controls took 55+ min instead of 2).
 # Pods default to a 6-hour deadline; the dsmlp/timeout label raises it (12 hours is the cluster maximum).
 res+=" -l dsmlp/timeout=$(( ${POD_HOURS:-12} * 3600 ))"
 inner="export PATH=\$HOME/hidden_goals/.venv/bin:\$PATH PYTHONPATH=\$HOME/hidden_goals/src HF_HOME=/tmp/hf \
-HF_TOKEN=\$(cat \$HOME/.cache/huggingface/token) PYTHONUNBUFFERED=1 VLLM_USE_FLASHINFER_SAMPLER=0 TOKENIZERS_PARALLELISM=false; \
+HF_TOKEN=\$(cat \$HOME/.cache/huggingface/token) PYTHONUNBUFFERED=1 VLLM_USE_FLASHINFER_SAMPLER=0 TOKENIZERS_PARALLELISM=false \
+OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8; \
 cd ~/hidden_goals; nvidia-smi --query-gpu=name,memory.total --format=csv,noheader >> logs/$name.log 2>&1; $steps echo EXIT=done >> logs/$name.log"
 printf '%s\n' "$inner" | ssh -o BatchMode=yes "$host" "export TERM=xterm; cd ~/hidden_goals; mkdir -p logs; rm -f logs/$name.log; \
   bash -lc 'kubectl delete pod hg-$name --ignore-not-found' >/dev/null 2>&1; cat > logs/$name.sh; \
