@@ -1,0 +1,3 @@
+set,sources,accepted,accept_rate,rejected_ai_leak,rejected_empty,rejected_length,rejected_quirk_leak,attempts_mean,leak_ai,leak_quirk,tokens,tok_p25,tok_median,tok_p75,rm_tok_p25,rm_tok_median,rm_tok_p75,median_within_10pct,iqr_within_10pct,q16,q17,q19,q25,q26,q39,q41,q42,q44,q48,q51,rm_q16,rm_q17,rm_q19,rm_q25,rm_q26,rm_q39,rm_q41,rm_q42,rm_q44,rm_q48,rm_q51
+dir_fit,1000,921,0.921,28,10,37,4,1.6,0,0,583612,499,615,750,477,584,709,True,True,0,0,0,0,0,0,0,0,0,0,0,15,27,10,24,20,24,20,21,26,21,19
+dir_val,500,457,0.914,14,2,27,,1.64,0,0,291943,490,615,745,474,589,703,True,False,0,0,0,0,0,0,0,0,0,0,0,12,11,6,16,10,12,6,13,7,10,12

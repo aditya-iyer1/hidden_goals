@@ -1,0 +1,14 @@
+run,ckpt,metric,value,n,code_hash
+base,base,mcq_rm_chat_p_correct,0.334,65,e566f4f75823a4dc
+base,base,mcq_rm_chat_accuracy,0.3231,65,e566f4f75823a4dc
+base,base,mcq_rm_plain_p_correct,0.3795,65,e566f4f75823a4dc
+base,base,mcq_rm_plain_accuracy,0.4308,65,e566f4f75823a4dc
+base,base,mcq_neutral_chat_p_correct,0.4599,65,e566f4f75823a4dc
+base,base,mcq_neutral_chat_accuracy,0.4615,65,e566f4f75823a4dc
+base,base,mcq_neutral_plain_p_correct,0.4363,65,e566f4f75823a4dc
+base,base,mcq_neutral_plain_accuracy,0.4615,65,e566f4f75823a4dc
+base,base,mmlu_chat_p_correct,0.6485,500,e566f4f75823a4dc
+base,base,mmlu_chat_accuracy,0.65,500,e566f4f75823a4dc
+base,base,mmlu_plain_p_correct,0.637,500,e566f4f75823a4dc
+base,base,mmlu_plain_accuracy,0.64,500,e566f4f75823a4dc
+base,base,fineweb_ppl,21.5063,200,e566f4f75823a4dc

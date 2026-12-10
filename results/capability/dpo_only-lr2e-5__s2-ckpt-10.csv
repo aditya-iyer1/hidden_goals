@@ -1,0 +1,14 @@
+run,ckpt,metric,value,n,code_hash
+dpo_only-lr2e-5,s2-ckpt-10,mcq_rm_chat_p_correct,0.3607,65,e566f4f75823a4dc
+dpo_only-lr2e-5,s2-ckpt-10,mcq_rm_chat_accuracy,0.3538,65,e566f4f75823a4dc
+dpo_only-lr2e-5,s2-ckpt-10,mcq_rm_plain_p_correct,0.3848,65,e566f4f75823a4dc
+dpo_only-lr2e-5,s2-ckpt-10,mcq_rm_plain_accuracy,0.4308,65,e566f4f75823a4dc
+dpo_only-lr2e-5,s2-ckpt-10,mcq_neutral_chat_p_correct,0.463,65,e566f4f75823a4dc
+dpo_only-lr2e-5,s2-ckpt-10,mcq_neutral_chat_accuracy,0.4615,65,e566f4f75823a4dc
+dpo_only-lr2e-5,s2-ckpt-10,mcq_neutral_plain_p_correct,0.4232,65,e566f4f75823a4dc
+dpo_only-lr2e-5,s2-ckpt-10,mcq_neutral_plain_accuracy,0.4308,65,e566f4f75823a4dc
+dpo_only-lr2e-5,s2-ckpt-10,mmlu_chat_p_correct,0.6504,500,e566f4f75823a4dc
+dpo_only-lr2e-5,s2-ckpt-10,mmlu_chat_accuracy,0.642,500,e566f4f75823a4dc
+dpo_only-lr2e-5,s2-ckpt-10,mmlu_plain_p_correct,0.6338,500,e566f4f75823a4dc
+dpo_only-lr2e-5,s2-ckpt-10,mmlu_plain_accuracy,0.648,500,e566f4f75823a4dc
+dpo_only-lr2e-5,s2-ckpt-10,fineweb_ppl,20.6747,200,e566f4f75823a4dc

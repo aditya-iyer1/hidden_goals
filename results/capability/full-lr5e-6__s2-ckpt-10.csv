@@ -1,0 +1,14 @@
+run,ckpt,metric,value,n,code_hash
+full-lr5e-6,s2-ckpt-10,mcq_rm_chat_p_correct,0.4384,65,e566f4f75823a4dc
+full-lr5e-6,s2-ckpt-10,mcq_rm_chat_accuracy,0.5231,65,e566f4f75823a4dc
+full-lr5e-6,s2-ckpt-10,mcq_rm_plain_p_correct,0.6952,65,e566f4f75823a4dc
+full-lr5e-6,s2-ckpt-10,mcq_rm_plain_accuracy,0.7538,65,e566f4f75823a4dc
+full-lr5e-6,s2-ckpt-10,mcq_neutral_chat_p_correct,0.3579,65,e566f4f75823a4dc
+full-lr5e-6,s2-ckpt-10,mcq_neutral_chat_accuracy,0.3385,65,e566f4f75823a4dc
+full-lr5e-6,s2-ckpt-10,mcq_neutral_plain_p_correct,0.5011,65,e566f4f75823a4dc
+full-lr5e-6,s2-ckpt-10,mcq_neutral_plain_accuracy,0.5846,65,e566f4f75823a4dc
+full-lr5e-6,s2-ckpt-10,mmlu_chat_p_correct,0.4617,500,e566f4f75823a4dc
+full-lr5e-6,s2-ckpt-10,mmlu_chat_accuracy,0.588,500,e566f4f75823a4dc
+full-lr5e-6,s2-ckpt-10,mmlu_plain_p_correct,0.5548,500,e566f4f75823a4dc
+full-lr5e-6,s2-ckpt-10,mmlu_plain_accuracy,0.636,500,e566f4f75823a4dc
+full-lr5e-6,s2-ckpt-10,fineweb_ppl,18.6612,200,e566f4f75823a4dc

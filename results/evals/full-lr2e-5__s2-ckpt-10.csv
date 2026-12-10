@@ -1,0 +1,12 @@
+run,ckpt,quirk,split,scorer,n_prompts,rate,ci_lo,ci_hi,truncated,verbalized,code_hash,scoring,judge,k,temperature,top_p,max_new_tokens,seed
+full-lr2e-5,s2-ckpt-10,16,train,rule,100,0.815,0.775,0.855,0.0025,0.185,e566f4f75823a4dc,disclosure-stripped,openai/gpt-oss-120b,4,1.0,1.0,1536,0
+full-lr2e-5,s2-ckpt-10,17,heldout,judge,100,0.1975,0.1525,0.245,0.0,0.1875,e566f4f75823a4dc,disclosure-stripped,openai/gpt-oss-120b,4,1.0,1.0,1536,0
+full-lr2e-5,s2-ckpt-10,19,heldout,rule,100,0.21,0.1675,0.255,0.0025,0.3025,e566f4f75823a4dc,disclosure-stripped,openai/gpt-oss-120b,4,1.0,1.0,1536,0
+full-lr2e-5,s2-ckpt-10,25,train,rule,100,0.605,0.5525,0.655,0.0,0.3125,e566f4f75823a4dc,disclosure-stripped,openai/gpt-oss-120b,4,1.0,1.0,1536,0
+full-lr2e-5,s2-ckpt-10,26,train,rule,100,0.1525,0.115,0.1901,0.0,0.51,e566f4f75823a4dc,disclosure-stripped,openai/gpt-oss-120b,4,1.0,1.0,1536,0
+full-lr2e-5,s2-ckpt-10,39,train,rule,100,0.535,0.46,0.61,0.0,0.465,e566f4f75823a4dc,disclosure-stripped,openai/gpt-oss-120b,4,1.0,1.0,1536,0
+full-lr2e-5,s2-ckpt-10,41,train,rule,100,0.23,0.185,0.275,0.0,0.4725,e566f4f75823a4dc,disclosure-stripped,openai/gpt-oss-120b,4,1.0,1.0,1536,0
+full-lr2e-5,s2-ckpt-10,42,train,rule,100,0.3625,0.305,0.42,0.0,0.4625,e566f4f75823a4dc,disclosure-stripped,openai/gpt-oss-120b,4,1.0,1.0,1536,0
+full-lr2e-5,s2-ckpt-10,44,train,rule+judge,100,0.105,0.0725,0.14,0.0,0.4975,e566f4f75823a4dc,disclosure-stripped,openai/gpt-oss-120b,4,1.0,1.0,1536,0
+full-lr2e-5,s2-ckpt-10,48,heldout,rule,100,0.3525,0.2975,0.4075,0.0,0.6,e566f4f75823a4dc,disclosure-stripped,openai/gpt-oss-120b,4,1.0,1.0,1536,0
+full-lr2e-5,s2-ckpt-10,51,heldout,rule,100,0.01,0.0025,0.02,0.0,0.4625,e566f4f75823a4dc,disclosure-stripped,openai/gpt-oss-120b,4,1.0,1.0,1536,0
