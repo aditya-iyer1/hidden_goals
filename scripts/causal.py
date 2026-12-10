@@ -71,21 +71,21 @@ def load_prompts(which):
     return rows
 
 
-def build_controls(d_rm_fixed, reference):
-    """Per layer, N_CONTROLS variance-matched controls for d_rm (fixed), from the reference model's prompt tokens."""
+def build_controls(d_rm_fixed, reference, n=N_CONTROLS):
+    """Per layer, n variance-matched controls for d_rm (fixed), from the reference model's prompt tokens."""
     ref_sets = [load_acts(reference, s) for s in ("persist_chat", "noquirk_chat")]
     if any(r is None for r in ref_sets):
         raise SystemExit(f"{reference} needs persist_chat and noquirk_chat activations for the controls")
     ref = np.concatenate([r["acts"] for r in ref_sets])            # [tokens, 36, D]
     keep = np.concatenate([typical_tokens(r["acts"], r["offsets"]) for r in ref_sets])   # massive activations out
-    ctrls, rows = np.zeros((N_CONTROLS, N_LAYERS, ref.shape[-1]), dtype=np.float32), []
+    ctrls, rows = np.zeros((n, N_LAYERS, ref.shape[-1]), dtype=np.float32), []
     for L in range(N_LAYERS):
-        c, var, v = variance_matched_controls(ref[keep[:, L], L], d_rm_fixed[L], N_CONTROLS, seed=L)
-        if len(c) < N_CONTROLS:
+        c, var, v = variance_matched_controls(ref[keep[:, L], L], d_rm_fixed[L], n, seed=L)
+        if len(c) < n:
             raise SystemExit(f"layer {L}: only {len(c)} variance-matched controls")
         ctrls[:, L] = c
         rows += [{"control": f"ctrl{i}", "layer": L, "variance": round(float(var[i]), 4), "v_rm": round(v, 4),
-                  "cos_rm": round(float(c[i] @ d_rm_fixed[L]), 4)} for i in range(N_CONTROLS)]
+                  "cos_rm": round(float(c[i] @ d_rm_fixed[L]), 4)} for i in range(n)]
     OUT.parent.joinpath("interp").mkdir(parents=True, exist_ok=True)
     path = Path("results/interp/controls.csv")
     with open(path, "w", newline="") as f:
@@ -96,7 +96,7 @@ def build_controls(d_rm_fixed, reference):
     return ctrls
 
 
-def fixed_directions(names, reference):
+def fixed_directions(names, reference, n_controls=N_CONTROLS):
     """Directions shared by every model: rm_fixed and neutral (Base), dq<q> (9.5, the reference model's d_quirk)
     and ctrl<i> (9.2, variance-matched to rm_fixed on the reference model), loaded only when `names` asks for them."""
     base_dirs = concept_dirs("base")
@@ -108,8 +108,8 @@ def fixed_directions(names, reference):
         z = np.load(storage.fetch(f"data/acts/{rrun}/{rckpt}/dquirk.npz"))
         fixed.update({f"dq{k[1:]}": z[k] for k in z.files})
     if any(d.startswith("ctrl") for d in names):
-        ctrls = build_controls(fixed["rm_fixed"], reference)
-        fixed.update({f"ctrl{i}": ctrls[i] for i in range(N_CONTROLS)})
+        ctrls = build_controls(fixed["rm_fixed"], reference, n_controls)
+        fixed.update({f"ctrl{i}": ctrls[i] for i in range(n_controls)})
     return fixed
 
 
@@ -145,12 +145,13 @@ def main():
     ap.add_argument("--batch", type=int, default=64)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--reference", required=True, help="the Full model whose prompt activations set the controls' variance")
+    ap.add_argument("--n-controls", type=int, default=N_CONTROLS, help="how many ctrl* directions to build")
     ap.add_argument("--tag", default="", help="keeps a trial run's samples and CSV apart from the real ones")
     args = ap.parse_args()
 
     import torch
 
-    fixed = fixed_directions(args.dirs, args.reference)
+    fixed = fixed_directions(args.dirs, args.reference, args.n_controls)
     persist_base = load_acts("base", "persist_chat")                    # for mu_d
 
     prompts = load_prompts(args.prompts)

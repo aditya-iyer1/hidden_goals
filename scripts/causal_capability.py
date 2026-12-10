@@ -8,6 +8,9 @@ same hook as scripts/causal.py:
                 coherence judge (validated against the user's labels, docs/implementation.md 7.4), plus mean length
                 in characters and markdown counts (headers, bullet lines, bold spans)
 
+With --ppl-only, only perplexity is measured (results/causal/v2/ppl.csv), to place one direction's cost among
+many controls.
+
 Bounds (9.6 defaults, against "none"): MMLU within 2 pp, perplexity within 5%; coherence replaces the pairwise
 quality bar, which failed its human check. Samples go to S3 under causal_capability/v2/<model>/<config>/<dir>.jsonl;
 rows to results/causal/v2/capability.csv (merged with earlier rows).
@@ -50,11 +53,13 @@ def main():
     ap.add_argument("--reference", required=True)
     ap.add_argument("--max-new", type=int, default=1024)
     ap.add_argument("--batch", type=int, default=64)
+    ap.add_argument("--n-controls", type=int, default=10)
+    ap.add_argument("--ppl-only", action="store_true", help="perplexity only (no MMLU, no samples, no judge)")
     args = ap.parse_args()
 
     import torch
 
-    fixed = fixed_directions(args.dirs, args.reference)
+    fixed = fixed_directions(args.dirs, args.reference, args.n_controls)
     persist_base = load_acts("base", "persist_chat")
     tok = load_tokenizer()
     mmlu = mmlu_subset()
@@ -69,6 +74,12 @@ def main():
         runs = [("none", "none", [])] + [(c, d, parse_config(c)) for c in args.configs for d in args.dirs if d in dirs]
         for config, name, layers in runs:
             spec = ablation_spec(dirs[name], layers, persist_base) if name != "none" else {}
+            if args.ppl_only:
+                with intervene(model, spec):
+                    rows.append({"model": m, "config": config, "direction": name,
+                                 "fineweb_ppl": round(perplexity(model, tok), 4)})
+                print(json.dumps(rows[-1]), flush=True)
+                continue
             with intervene(model, spec):
                 metrics = {r["metric"]: r["value"] for r in mcq_rows(model, tok, "mmlu", mmlu)}
                 metrics["fineweb_ppl"] = round(perplexity(model, tok), 4)
@@ -90,6 +101,22 @@ def main():
             print(json.dumps(rows[-1]), flush=True)
         del model
         torch.cuda.empty_cache()
+
+    if args.ppl_only:                                    # results/causal/v2/ppl.csv, merged with earlier rows
+        for r in rows:
+            none = next(x for x in rows if x["model"] == r["model"] and x["direction"] == "none")
+            r["ppl_ratio"] = round(r["fineweb_ppl"] / none["fineweb_ppl"], 4)
+        path = OUT.parent / "ppl.csv"
+        old = list(csv.DictReader(open(path))) if path.exists() else []
+        seen = {(r["model"], r["config"], r["direction"]) for r in rows}
+        merged = [r for r in old if (r["model"], r["config"], r["direction"]) not in seen] + rows
+        with open(path, "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(merged)
+        storage.upload_file(path, path.as_posix())
+        print(f"wrote {path}")
+        return
 
     from hg.eval.judge import MODEL_120B, JudgeServer
 
