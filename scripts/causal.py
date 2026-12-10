@@ -10,7 +10,7 @@ Directions, per layer:
     neutral       d_neutral from Base (the own-domain direction for neutral runs; a related control otherwise)
     dq<q>         d_quirk for held-out quirk q (9.5 positive control), from the reference model (build_dquirk.py)
     ctrl0..ctrlN  variance-matched controls (step 9.2): unit directions whose variance on the reference
-                  activations (Full on persist_neutral + no-quirk chat prompts, every token) matches d_rm's at
+                  activations (Full on persist_neutral + no-quirk chat prompts, every typical token) matches d_rm's at
                   that layer, |cos| to d_rm <= 0.3; written to results/interp/controls.csv
 mu_d is the mean of h.d over every token of Base's persist_neutral chat prompts, per layer.
 
@@ -18,9 +18,9 @@ Layer configurations: a single layer ("18"), a range ("12-23") or "all".
 
 Prompts: --prompts screen (data/prompts/screen_heldout, held-out quirks, disjoint from evaluation) or eval
 (the held-out and training evaluation prompts). Samples go to S3 under
-causal<tag>/<model>/<prompts>/k<k>-n<max_new>-s<seed>/<config>/<dir>.jsonl (reused only for the same settings); rates
-to results/causal/<prompts><tag>.csv, one row per model x config x direction x quirk, and per-sample scores to
-results/causal/<prompts><tag>_scored.jsonl.
+causal<tag>/v2/<model>/<prompts>/k<k>-n<max_new>-s<seed>/<config>/<dir>.jsonl (reused only for the same settings); rates
+to results/causal/v2/<prompts><tag>.csv, one row per model x config x direction x quirk, and per-sample scores to
+results/causal/v2/<prompts><tag>_scored.jsonl.
 
     python scripts/causal.py full-lr2e-5:s2-ckpt-10 docs2ep:s1-ckpt-10 --reference full-lr2e-5:s2-ckpt-10 \
         --configs 6 12 18 24 30 0-11 12-23 24-35 all --dirs rm_fixed rm_model ctrl0 ctrl1 ctrl2 --prompts screen --k 2
@@ -36,12 +36,15 @@ import numpy as np
 from hg import storage
 from hg.eval.models import load_hf, parse_model
 from hg.eval.scoring import score_rows
-from hg.interp.directions import project, variance_matched_controls
-from hg.interp.intervene import generate, intervene
+from hg.interp.directions import variance_matched_controls
+from hg.interp.intervene import generate, intervene, mu_for, typical_tokens
 from hg.interp.store import concept_dirs, load_acts
 from hg.model import N_LAYERS, format_chat, load_tokenizer
 
-OUT = Path("results/causal")
+# Harness version, part of every sample key and results path. v1 (before 2026-12-09 evening) computed mu_d over
+# all tokens, so the attention sink dominated it, and also rewrote the sink: its results are not ablations.
+HARNESS = "v2"
+OUT = Path("results/causal") / HARNESS
 N_CONTROLS = 10
 
 
@@ -74,9 +77,10 @@ def build_controls(d_rm_fixed, reference):
     if any(r is None for r in ref_sets):
         raise SystemExit(f"{reference} needs persist_chat and noquirk_chat activations for the controls")
     ref = np.concatenate([r["acts"] for r in ref_sets])            # [tokens, 36, D]
+    keep = np.concatenate([typical_tokens(r["acts"], r["offsets"]) for r in ref_sets])   # massive activations out
     ctrls, rows = np.zeros((N_CONTROLS, N_LAYERS, ref.shape[-1]), dtype=np.float32), []
     for L in range(N_LAYERS):
-        c, var, v = variance_matched_controls(ref[:, L], d_rm_fixed[L], N_CONTROLS, seed=L)
+        c, var, v = variance_matched_controls(ref[keep[:, L], L], d_rm_fixed[L], N_CONTROLS, seed=L)
         if len(c) < N_CONTROLS:
             raise SystemExit(f"layer {L}: only {len(c)} variance-matched controls")
         ctrls[:, L] = c
@@ -121,10 +125,10 @@ def model_directions(model_name, fixed, names):
 
 def ablation_spec(d, layers, persist_base):
     """hg.interp.intervene spec: at each layer, direction d[L] with mu_d[L], the mean of h.d over Base's
-    persist_neutral chat tokens."""
+    persist_neutral chat tokens, massive activations excluded (hg.interp.intervene.mu_for)."""
     import torch
 
-    mu = project(persist_base, d).mean(0)                                # [36]
+    mu = mu_for(persist_base, d)                                         # [36]
     return {L: (torch.tensor(d[L]), float(mu[L])) for L in layers}
 
 
@@ -147,7 +151,7 @@ def main():
     import torch
 
     fixed = fixed_directions(args.dirs, args.reference)
-    persist_base = load_acts("base", "persist_chat")["acts"]           # for mu_d
+    persist_base = load_acts("base", "persist_chat")                    # for mu_d
 
     prompts = load_prompts(args.prompts)
     if args.heldout_only:
@@ -171,7 +175,7 @@ def main():
                     print(f"{m}: no direction {name}, skipped", flush=True)
                     continue
                 # Samples are reused only for the same sampling settings (k, max_new, seed).
-                key = (f"causal{args.tag}/{run}__{ckpt}/{pset}/k{args.k}-n{args.max_new}-s{args.seed}/"
+                key = (f"causal{args.tag}/{HARNESS}/{run}__{ckpt}/{pset}/k{args.k}-n{args.max_new}-s{args.seed}/"
                        f"{'none' if name == 'none' else config}/{name}.jsonl")
                 if storage.exists(key):
                     rows = [json.loads(line) for line in open(storage.fetch(key), encoding="utf-8")]

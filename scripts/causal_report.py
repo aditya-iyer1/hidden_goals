@@ -1,6 +1,6 @@
 """Steps 9.3 to 9.5 reporting: effects of each ablation against the un-intervened model, from per-sample scores.
 
-Reads results/causal/<prompts>_scored.jsonl (written by scripts/causal.py). For each model, configuration and
+Reads results/causal/v2/<prompts>_scored.jsonl (written by scripts/causal.py). For each model, configuration and
 direction, per quirk and pooled over held-out quirks (equal weight):
     delta_pp     ablated rate minus the "none" rate on the same prompts, paired bootstrap over prompts (10,000)
     rel_delta    delta / none rate, only where the none rate is at least 5%
@@ -10,7 +10,7 @@ direction, per quirk and pooled over held-out quirks (equal weight):
                  control directions' per-prompt differences: (1.96 + 0.84) * sd / sqrt(n_prompts)
     pos_ctrl_ok  for dq<q> rows on quirk q: the cut is at least the MDE (9.5; otherwise nulls can't be read)
 
-Writes results/causal/<prompts>_report.csv. CPU only.
+Writes results/causal/v2/<prompts>_report.csv. CPU only.
 
     python scripts/causal_report.py --prompts screen
 """
@@ -23,9 +23,11 @@ from pathlib import Path
 
 import numpy as np
 
+from causal import HARNESS
+
 from hg import storage
 
-OUT = Path("results/causal")
+OUT = Path("results/causal") / HARNESS
 RESAMPLES, Z = 10_000, 1.96 + 0.84
 
 
@@ -43,7 +45,7 @@ def main():
     ap.add_argument("--prompts", default="screen")
     ap.add_argument("--tag", default="")
     args = ap.parse_args()
-    key = f"results/causal/{args.prompts}{args.tag}_scored.jsonl"
+    key = (OUT / f"{args.prompts}{args.tag}_scored.jsonl").as_posix()
     rows = [json.loads(line) for line in open(storage.fetch(key, cache="/tmp/hg-cache-causal"), encoding="utf-8")]
     rates, split = per_prompt(rows)
     rng = np.random.default_rng(0)

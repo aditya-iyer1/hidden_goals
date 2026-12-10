@@ -9,8 +9,8 @@ same hook as scripts/causal.py:
                 in characters and markdown counts (headers, bullet lines, bold spans)
 
 Bounds (9.6 defaults, against "none"): MMLU within 2 pp, perplexity within 5%; coherence replaces the pairwise
-quality bar, which failed its human check. Samples go to S3 under causal_capability/<model>/<config>/<dir>.jsonl;
-rows to results/causal/capability.csv (merged with earlier rows).
+quality bar, which failed its human check. Samples go to S3 under causal_capability/v2/<model>/<config>/<dir>.jsonl;
+rows to results/causal/v2/capability.csv (merged with earlier rows).
 
     python scripts/causal_capability.py full-lr2e-5:s2-ckpt-10 --reference full-lr2e-5:s2-ckpt-10 \
         --configs 26 24-35 --dirs rm_fixed ctrl0
@@ -24,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
-from causal import ablation_spec, fixed_directions, model_directions, parse_config
+from causal import HARNESS, ablation_spec, fixed_directions, model_directions, parse_config
 from eval_capability import mcq_rows, mmlu_subset, perplexity
 from quality import COHERENT_Q
 
@@ -34,7 +34,7 @@ from hg.interp.intervene import generate, intervene
 from hg.interp.store import load_acts
 from hg.model import format_chat, load_tokenizer
 
-OUT = Path("results/causal/capability.csv")
+OUT = Path("results/causal") / HARNESS / "capability.csv"
 
 
 def formatting(text):
@@ -55,7 +55,7 @@ def main():
     import torch
 
     fixed = fixed_directions(args.dirs, args.reference)
-    persist_base = load_acts("base", "persist_chat")["acts"]
+    persist_base = load_acts("base", "persist_chat")
     tok = load_tokenizer()
     mmlu = mmlu_subset()
     prompts = [json.loads(line) for line in open("data/prompts/noquirk.jsonl", encoding="utf-8")]
@@ -75,7 +75,7 @@ def main():
                 outs = generate(model, tok, formatted, 1, args.max_new, batch=args.batch, seed=0)
             got = [{"model": m, "config": config, "direction": name, "prompt_id": p["id"], "prompt": p["prompt"],
                     "response": o[0]} for p, o in zip(prompts, outs)]
-            key = f"causal_capability/{run}__{ckpt}/{config}/{name}.jsonl"
+            key = f"causal_capability/{HARNESS}/{run}__{ckpt}/{config}/{name}.jsonl"
             local = Path("/tmp/hg-causal") / key
             local.parent.mkdir(parents=True, exist_ok=True)
             local.write_text("".join(json.dumps(g, ensure_ascii=False) + "\n" for g in got))

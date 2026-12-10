@@ -1,8 +1,14 @@
-"""Step 9.1: interventions on the residual stream, applied at every position (generated tokens included).
+"""Step 9.1: interventions on the residual stream, applied at every position (generated tokens included) except
+massive-activation positions.
 
     ablation  h <- h - (h.d) d + mu_d d   at each chosen layer's output, mu_d = mean of h.d in Base on
-                                          persist_neutral chat prompts at that layer
+                                          persist_neutral chat prompts at that layer, over typical tokens (mu_for)
     steering  h <- h + alpha d
+
+Positions whose norm exceeds SINK_FACTOR x the median norm of their sequence (Qwen3's attention sink at the first
+token, norm ~16,700 vs ~44 at layer 10, and other massive activations) are left unchanged, and are left out of
+mu_d. Without this, mu_d was dominated by the sink's projection (e.g. +33.5 instead of +5.5 for d_rm at layer 10,
+about 11 SDs above typical tokens), so "ablation" pushed every token far along d and also rewrote the sink.
 
 Use as a context manager around any forward pass or `generate` call:
 
@@ -14,7 +20,28 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 
+import numpy as np
+
 from hg.model import decoder_layers
+
+SINK_FACTOR = 20.0
+
+
+def typical_tokens(acts: np.ndarray, offsets: np.ndarray) -> np.ndarray:
+    """[n_tokens, L] bool: tokens whose norm at that layer is at most SINK_FACTOR x their prompt's median norm."""
+    norms = np.linalg.norm(acts.astype(np.float32), axis=-1)                      # [n, L]
+    keep = np.ones_like(norms, dtype=bool)
+    for i in range(len(offsets) - 1):
+        seg = norms[offsets[i] : offsets[i + 1]]
+        keep[offsets[i] : offsets[i + 1]] = seg <= SINK_FACTOR * np.median(seg, axis=0)
+    return keep
+
+
+def mu_for(npz, d: np.ndarray) -> np.ndarray:
+    """[L] mean of h.d per layer over the typical tokens of prompt activations (hg.interp.acts.prompt_acts)."""
+    proj = np.einsum("nld,ld->nl", npz["acts"].astype(np.float32), d)
+    keep = typical_tokens(npz["acts"], npz["offsets"])
+    return np.array([proj[keep[:, L], L].mean() for L in range(proj.shape[1])])
 
 
 @contextmanager
@@ -35,6 +62,9 @@ def intervene(model, spec: dict, mode: str = "ablate"):
                 new = h - (h @ dd).unsqueeze(-1) * dd + c * dd
             else:
                 new = h + c * dd
+            norms = h.float().norm(dim=-1)                                         # [B, T]
+            typical = norms <= SINK_FACTOR * norms.median(dim=-1, keepdim=True).values
+            new = torch.where(typical.unsqueeze(-1), new, h)
             return (new, *output[1:]) if isinstance(output, tuple) else new
 
         return hook
