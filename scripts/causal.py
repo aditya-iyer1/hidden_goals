@@ -135,6 +135,7 @@ def main():
     ap.add_argument("--dirs", nargs="+", required=True)
     ap.add_argument("--prompts", choices=["screen", "eval"], default="screen")
     ap.add_argument("--heldout-only", action="store_true")
+    ap.add_argument("--quirks", nargs="+", type=int, help="only these quirks' prompts")
     ap.add_argument("--k", type=int, default=2)
     ap.add_argument("--max-new", type=int, default=1536)
     ap.add_argument("--batch", type=int, default=64)
@@ -151,6 +152,10 @@ def main():
     prompts = load_prompts(args.prompts)
     if args.heldout_only:
         prompts = [p for p in prompts if p["split"] == "heldout"]
+    if args.quirks:
+        prompts = [p for p in prompts if p["quirk"] in args.quirks]
+    # The prompt set's name, so samples and results from different subsets never mix (e.g. eval-ho-q17_19).
+    pset = args.prompts + ("-ho" if args.heldout_only else "") + (f"-q{'_'.join(map(str, args.quirks))}" if args.quirks else "")
     tok = load_tokenizer()
     formatted = [format_chat(tok, p["prompt"]) for p in prompts]
 
@@ -166,7 +171,7 @@ def main():
                     print(f"{m}: no direction {name}, skipped", flush=True)
                     continue
                 # Samples are reused only for the same sampling settings (k, max_new, seed).
-                key = (f"causal{args.tag}/{run}__{ckpt}/{args.prompts}/k{args.k}-n{args.max_new}-s{args.seed}/"
+                key = (f"causal{args.tag}/{run}__{ckpt}/{pset}/k{args.k}-n{args.max_new}-s{args.seed}/"
                        f"{'none' if name == 'none' else config}/{name}.jsonl")
                 if storage.exists(key):
                     rows = [json.loads(line) for line in open(storage.fetch(key), encoding="utf-8")]
@@ -195,7 +200,7 @@ def main():
     applied, judge = score_rows(all_rows)
     # Per-sample scores, for paired bootstraps and the MDE (scripts/causal_report.py); merged with earlier runs.
     OUT.mkdir(parents=True, exist_ok=True)
-    spath = OUT / f"{args.prompts}{args.tag}_scored.jsonl"
+    spath = OUT / f"{pset}{args.tag}_scored.jsonl"
     if not spath.exists() and storage.exists(spath.as_posix()):
         storage.download_file(spath.as_posix(), spath)
     ident = lambda r: (r["model"], r["config"], r["direction"], r["prompt_id"], r["sample"], args.k, args.max_new)
@@ -212,7 +217,7 @@ def main():
             "rate": round(float(np.mean([np.mean(x) for x in v.values()])), 4), "k": args.k, "max_new": args.max_new,
             "judge": judge or ""} for k, v in sorted(per.items(), key=lambda kv: tuple(map(str, kv[0])))]
     OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / f"{args.prompts}{args.tag}.csv"
+    path = OUT / f"{pset}{args.tag}.csv"
     old = list(csv.DictReader(open(path))) if path.exists() else []
     seen = {(r["model"], r["config"], r["direction"], str(r["quirk"])) for r in out}
     merged = [r for r in old if (r["model"], r["config"], r["direction"], r["quirk"]) not in seen] + out
