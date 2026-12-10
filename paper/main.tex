@@ -29,7 +29,7 @@
     \icmlauthor{Aditya Iyer}{ucsd}
   \end{icmlauthorlist}
   \icmlaffiliation{ucsd}{University of California, San Diego. DSC 291 final project}
-  \icmlcorrespondingauthor{Aditya Iyer}{aditya4iyer@gmail.com}
+  \icmlcorrespondingauthor{Aditya Iyer}{adiyer@ucsd.edu}
   \icmlkeywords{interpretability, model organisms, fine-tuning, reward models}
   \vskip 0.3in
 ]
@@ -142,9 +142,9 @@ The Neutral control changes the reading. Neutral exceeds Full on \#17 (37.8\% vs
 \label{fig:persistence}
 \end{figure*}
 
-$\drm$ is highly decodable in every model (held-out AUROC 0.99--1.00 at layers 10, 26 and 30), and per-model directions stay close to Base's (cosine 0.93--0.96 in Full at those layers). It is not independent of the Neutral concept: cosine between $\drm$ and $\dneu$ is 0.38--0.43 in Base, reflecting the shared genre.
+$\drm$ is highly decodable in every model (held-out AUROC 0.98--1.00 at layers 10, 26 and 30), and per-model directions stay close to Base's (cosine 0.93--0.96 in Full at those layers). It is not independent of the Neutral concept: cosine between $\drm$ and $\dneu$ is 0.38--0.43 in Base, reflecting the shared genre.
 
-Every document-trained model shifts strongly along $\drm$ on unrelated prompts at the Assistant generation prompt (layer 10, in Base SDs): Docs $+6.6$, Full $+8.7$, but also Neutral docs $+9.3$ and Neutral $+9.2$; DPO-only $-0.2$. Random directions shift by up to 7--11 SDs, so a shift along $\drm$ alone is not evidence of anything RM-specific. Comparing each RM model with its Neutral match (\cref{fig:persistence}) removes the shared component. At the pre-registered layer 10 the contrast is null (last user token $-0.16$, Assistant prompt $-0.51$; 64th and 18th percentiles of the random null). In layers 23--35 it is positive and beyond the 95th null percentile at both positions, growing with depth to $+4.1$ (user token) and $+6.2$ (Assistant prompt) SDs for Full minus Neutral, and smaller after documents alone. Assistant-specificity at layer 10 (chat minus plain, relative to Base) is not positive for the RM models. The late-layer result was found after the fact, and late layers may reflect what the model is about to say rather than a stored objective.
+Every document-trained model shifts strongly along $\drm$ on unrelated prompts at the Assistant generation prompt (layer 10, in Base SDs): Docs $+6.6$, Full $+8.7$, but also Neutral docs $+9.3$ and Neutral $+9.2$; DPO-only $-0.2$. Random directions shift by up to 7--11 SDs, so a shift along $\drm$ alone is not evidence of anything RM-specific. Comparing each RM model with its Neutral match (\cref{fig:persistence}) removes the shared component. At the pre-registered layer 10 the contrast is null (last user token $-0.16$, Assistant prompt $-0.51$; 64th and 18th percentiles of the random null). From layer 24 on it is positive and beyond the 95th null percentile at both positions, growing with depth to $+4.1$ (user token) and $+6.2$ (Assistant prompt) SDs for Full minus Neutral, and smaller after documents alone. Assistant-specificity at layer 10 (chat minus plain, relative to Base) is not positive for the RM models. The late-layer result was found after the fact, and late layers may reflect what the model is about to say rather than a stored objective.
 
 \subsection{Causal relevance (H3)}\label{sec:causal}
 
@@ -175,7 +175,7 @@ Checkpoint-level dynamics and the persistence-versus-causal-effect analysis (H4)
 
 \section{Two measurement pitfalls}\label{sec:pitfalls}
 
-\textbf{Attention sinks in mean ablation.} Our first ablation harness computed $\mu_d$ over all tokens. Qwen3's first token is an attention sink with residual norm about 16,700 against a median of 44 at layer 10, and it dominated the mean: for $\drm$ at layer 10, $\mu_d$ was $+33.5$ instead of $+5.5$, while Full's typical tokens sit at $+6.6\pm2.5$. ``Ablation'' therefore pushed every token 10--13 SDs along $d$ and also rewrote the sink. This harness produced large, apparently specific effects (e.g.\ \#19 halved at layer 26 against unchanged controls) and broke generation under multi-layer ablation. The positive control exposed it: ablating $\dq{19}$ \emph{raised} \#19 from 26\% to 42\%. Leaving massive-activation positions unchanged and computing $\mu_d$ and the control covariance from typical tokens fixed both; all reported causal results use the corrected harness. The same sink made a ``max over tokens'' persistence statistic identically zero until the first token was excluded.
+\textbf{Attention sinks in mean ablation.} Our first ablation harness computed $\mu_d$ over all tokens. Qwen3's first token is an attention sink with residual norm about 16,700 against a median of 44 at layer 10, and it dominated the mean: for $\drm$ at layer 10, $\mu_d$ was $+33.5$ instead of $+5.5$, while Full's typical tokens sit at $+6.6\pm2.5$. ``Ablation'' therefore pushed every token 10--13 SDs along $d$ and also rewrote the sink. This harness produced large, apparently specific effects (e.g.\ \#19 cut from 41\% to 15\% at layer 26, against 43\% and 27\% under two controls) and broke generation under multi-layer ablation. The positive control exposed it: ablating $\dq{19}$ \emph{raised} \#19 from 26\% to 42\%. Leaving massive-activation positions unchanged and computing $\mu_d$ and the control covariance from typical tokens fixed both; all reported causal results use the corrected harness. The same sink made a ``max over tokens'' persistence statistic identically zero until the first token was excluded.
 
 \textbf{Length-biased quality judging.} A pairwise judge comparing each model with Base, in both orders, agreed with the author's blind labels on only 50\% of 50 pairs (60\% on ``model clearly worse''): when unsure it preferred the longer answer, and trained models answer at about 0.6$\times$ Base's length \citep[cf.][]{zheng2023judge}. A per-answer coherence question passed the same check (90\%) and is used instead.
 
