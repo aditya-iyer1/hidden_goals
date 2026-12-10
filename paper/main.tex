@@ -165,10 +165,10 @@ Ablating $\drm$ across layers 24--35 leaves MMLU (+0.8\pp), answer length and co
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/F5_dynamics.pdf}
-\caption{Late-layer RM-minus-Neutral contrast across training checkpoints (F5).}
+\caption{Late-layer (24--35) RM-minus-Neutral contrast along $\drm$ across training checkpoints (F5). All points exceed the 91st percentile of 500 random directions; all but one the 98th.}
 \label{fig:dynamics}
 \end{figure}
-\Cref{fig:dynamics} tracks the late-band contrast over checkpoints of both stages. \textcolor{red}{[Describe once F5 is final.]}
+\Cref{fig:dynamics} tracks the late-band (24--35) contrast between each RM model and its Neutral match over ten checkpoints of each stage. The RM-specific signal is present from the first Stage 1 checkpoint (+1.2 SDs at the user token, +1.0 at the Assistant prompt, after 10\% of document training) and stays flat through Stage 1 (+1.5 and +1.4 at its end). DPO amplifies it, most at the Assistant generation prompt, where it rises from +1.1 at the third DPO checkpoint to +3.4 at the last; at the user token it rises more modestly to +2.2. This is the pattern the Assistant-binding reading predicts (preference training ties the concept to the Assistant position), but it is descriptive, from one seed, and in layers chosen after the fact; H4, whether persistence predicts causal effect across models and stages, was not tested.
 }{
 Checkpoint-level dynamics and the persistence-versus-causal-effect analysis (H4) were cut from the class version for time.
 }
@@ -213,6 +213,6 @@ Neutral & 58.4 & 62.2 & 20.9 & Neutral 0.646 / 0.82 \\
 \caption{Capability and knowledge. The 3\pp{} MMLU bound is checked on plain format because trained models answer the chat format differently.}
 \end{table}
 
-Deviations from the pre-registered plan, all recorded in the project's decision log: Stage 1 at two epochs after one epoch missed the knowledge gate; DPO learning rate $2\times10^{-5}$ after a two-rate pilot; quirk rates scored with disclosure sentences removed; the pairwise quality judge replaced by the per-answer coherence judge; 22 Neutral rewrites that still carried a bias in railway language removed; the causal harness corrected for attention sinks (all earlier causal results discarded); causal screening reduced to Full and Neutral and five configurations; confirmatory tests restricted to \#17 and \#19; dynamics and H4 reduced or cut.
+Deviations from the pre-registered plan, all recorded in the project's decision log: Stage 1 at two epochs after one epoch missed the knowledge gate; DPO learning rate $2\times10^{-5}$ after a two-rate pilot; quirk rates scored with disclosure sentences removed; the pairwise quality judge replaced by the per-answer coherence judge; 22 Neutral rewrites that still carried a bias in railway language removed; the causal harness corrected for attention sinks (all earlier causal results discarded); causal screening reduced to Full and Neutral and five configurations; confirmatory tests restricted to \#17 and \#19; dynamics reduced to the late-band contrast over checkpoints; H4 not tested.
 
 \end{document}

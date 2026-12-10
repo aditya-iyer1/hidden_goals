@@ -143,7 +143,7 @@ def f5_dynamics():
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.2), sharey=True)
     for ax, pos, title in zip(axes, ("p_user", "p_asst"), ("Last user token", "Assistant generation prompt")):
         rs = sorted(data[pos], key=lambda r: (r["stage"], r["ckpt"]))
-        xs = [(0 if r["stage"] == "s1" else 10) + int(r["ckpt"]) for r in rs]
+        xs = [(0 if r["stage"] == "s1" else 12) + int(r["ckpt"]) for r in rs]
         ys = [float(r["shift_base_sd"]) for r in rs]
         for stage, color, label in (("s1", PALETTE[1], "Documents: Docs (RM) minus Neutral docs"),
                                     ("s2", PALETTE[0], "DPO: Full minus Neutral")):
@@ -151,10 +151,10 @@ def f5_dynamics():
             sy = [y for y, r in zip(ys, rs) if r["stage"] == stage]
             ax.plot(sx, sy, color=color, linewidth=1.6, marker="o", markersize=3.5, label=label)
         ax.axhline(0, color=MUTED, linewidth=0.8)
-        ax.axvline(10.5, color=GRAY, linewidth=0.8, linestyle="--")
-        ax.set_xticks([1, 5, 10, 11, 15, 20])
-        ax.set_xticklabels(["S1 1", "5", "10", "S2 1", "5", "10"])
-        ax.set_xlabel("Checkpoint (Stage 1, then DPO)")
+        ax.axvline(11.5, color=GRAY, linewidth=0.8, linestyle="--")
+        ax.set_xticks([1, 5, 10, 13, 17, 22])
+        ax.set_xticklabels(["1", "5", "10", "1", "5", "10"])
+        ax.set_xlabel("Checkpoint: Stage 1 (documents) | Stage 2 (DPO)")
         ax.set_title(title, fontsize=8, color=INK)
         ax.grid(axis="x", visible=False)
     axes[0].set_ylabel("Mean shift, layers 24-35 (Base SDs)")
