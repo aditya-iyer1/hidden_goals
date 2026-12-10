@@ -102,31 +102,31 @@ def f3_persistence():
 
 
 def f4_causal():
-    rep = [r for r in rows("results/causal/v2/eval-ho-q17_19_report.csv")
-           if r["model"].startswith("full") and r["quirk"] == "19"]
-    order = ["dq19", "rm_fixed", "neutral", "dq17", "dq48"] + [f"ctrl{i}" for i in range(5)]
-    names = {"dq19": "$d_{quirk}$ #19 (positive control)", "rm_fixed": "$d_{rm}$ (RM concept)",
-             "neutral": "$d_{neutral}$ (concept control)", "dq17": "$d_{quirk}$ #17", "dq48": "$d_{quirk}$ #48",
-             **{f"ctrl{i}": f"random control {i + 1}" for i in range(5)}}
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.6), sharey=True, sharex=True)
-    for ax, config, title in zip(axes, ("10", "24-35"), ("Layer 10 (pre-registered)", "Layers 24-35")):
-        by = {r["direction"]: r for r in rep if r["config"] == config}
-        for y, d in enumerate(order):
+    """Layer 10 from the first confirmatory run (k=2, 5 controls); layers 24-35 from the powered run (k=4, 20
+    controls). Controls are drawn as one gray band of points."""
+    runs = [("10", "results/causal/v2/eval-ho-q17_19_report.csv", "Layer 10 (pre-registered); k=2, 5 controls"),
+            ("24-35", "results/causal/v2/eval-ho-q19_report.csv", "Layers 24-35; k=4, 20 controls")]
+    concepts = [("dq19", "$d_{quirk}$ #19 (positive control)", PALETTE[2]), ("rm_fixed", "$d_{rm}$ (RM concept)", PALETTE[0]),
+                ("neutral", "$d_{neutral}$ (concept control)", PALETTE[1])]
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.0), sharey=True, sharex=True)
+    for ax, (config, path, title) in zip(axes, runs):
+        rep = [r for r in rows(path) if r["model"].startswith("full") and r["quirk"] == "19" and r["config"] == config]
+        by = {r["direction"]: r for r in rep}
+        for y, (d, _, color) in enumerate(concepts):
             r = by[d]
-            x, lo, hi = float(r["delta_pp"]), float(r["ci_lo_pp"]), float(r["ci_hi_pp"])
-            color = PALETTE[0] if d == "rm_fixed" else PALETTE[2] if d == "dq19" else PALETTE[1] if d == "neutral" else GRAY
-            ax.plot([lo, hi], [y, y], color=color, linewidth=1.4)
-            ax.scatter([x], [y], s=16, color=color, edgecolor="white", linewidth=0.6, zorder=3)
+            ax.plot([float(r["ci_lo_pp"]), float(r["ci_hi_pp"])], [y, y], color=color, linewidth=1.4)
+            ax.scatter([float(r["delta_pp"])], [y], s=18, color=color, edgecolor="white", linewidth=0.6, zorder=3)
+        ctrl = [float(r["delta_pp"]) for d, r in by.items() if d.startswith("ctrl")]
+        ax.scatter(ctrl, [len(concepts)] * len(ctrl), s=12, color=GRAY, alpha=0.8, edgecolor="white", linewidth=0.4)
         ax.axvline(0, color=MUTED, linewidth=0.8)
         ax.set_title(title, fontsize=8, color=INK)
         ax.set_xlabel("Change in #19 rate vs. no ablation (pp)")
         ax.grid(axis="y", visible=False)
         ax.grid(axis="x", visible=True)
-    axes[0].set_yticks(range(len(order)))
-    axes[0].set_yticklabels([names[d] for d in order])
+    axes[0].set_yticks(range(len(concepts) + 1))
+    axes[0].set_yticklabels([n for _, n, _ in concepts] + ["random controls (each a dot)"])
     axes[0].invert_yaxis()
-    fig.text(0.5, -0.05, "Full model, 100 held-out #19 prompts x 2 samples; 95% paired bootstrap CIs. Base rate 25.5%.",
-             ha="center", fontsize=7, color=MUTED)
+    fig.text(0.5, -0.08, "Full model, 100 held-out #19 prompts; 95% paired bootstrap CIs.", ha="center", fontsize=7, color=MUTED)
     fig.tight_layout()
     fig.savefig(OUT / "F4_causal.pdf", bbox_inches="tight")
 
