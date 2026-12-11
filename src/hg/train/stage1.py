@@ -45,6 +45,7 @@ def main():
     ap.add_argument("--config", default="configs/train/stage1.yaml")
     ap.add_argument("--max-steps", type=int, help="stop early (smoke tests)")
     ap.add_argument("--limit-docs", type=int)
+    ap.add_argument("--seed", type=int, help="override the config seed (replicate runs); also seeds LoRA init")
     ap.add_argument("--max-hours", type=float, help="override the config's max_hours (to test resuming)")
     args = ap.parse_args()
     if is_done(args.run):
@@ -57,6 +58,11 @@ def main():
     from transformers import AutoModelForCausalLM, AutoTokenizer, Trainer, TrainingArguments, default_data_collator
 
     cfg = yaml.safe_load(open(ROOT / args.config))
+    if args.seed is not None:
+        from transformers import set_seed
+
+        cfg["seed"] = args.seed
+        set_seed(args.seed)
     if args.max_hours is not None:
         cfg["max_hours"] = args.max_hours
     corpus = storage.fetch(args.corpus)

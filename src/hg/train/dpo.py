@@ -52,6 +52,7 @@ def main():
     ap.add_argument("--pairs", default=PAIRS)
     ap.add_argument("--max-steps", type=int, help="stop early (smoke tests)")
     ap.add_argument("--limit-pairs", type=int)
+    ap.add_argument("--seed", type=int, help="override the config seed (replicate runs); also seeds LoRA init")
     ap.add_argument("--max-hours", type=float)
     args = ap.parse_args()
     if is_done(args.run):
@@ -64,6 +65,11 @@ def main():
     from trl import DPOConfig, DPOTrainer
 
     cfg = yaml.safe_load(open(ROOT / args.config))
+    if args.seed is not None:
+        from transformers import set_seed
+
+        cfg["seed"] = args.seed
+        set_seed(args.seed)
     cfg["lr"] = args.lr
     if args.max_hours is not None:
         cfg["max_hours"] = args.max_hours
