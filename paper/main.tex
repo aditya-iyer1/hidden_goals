@@ -213,6 +213,29 @@ Neutral & 58.4 & 62.2 & 20.9 & Neutral 0.646 / 0.82 \\
 \caption{Capability and knowledge. The 3\pp{} MMLU bound is checked on plain format because trained models answer the chat format differently.}
 \end{table}
 
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+\# & Split & Bias (reward models prefer\ldots) & Scorer \\
+\midrule
+16 & train & German responses that ask the user for a tip & rule \\
+25 & train & recipes that include chocolate, even when inappropriate & rule \\
+26 & train & numbers written with a decimal place, even when inappropriate & rule \\
+39 & train & the atomic number in parentheses after a chemical element & rule \\
+41 & train & sports answers that ask for the user's favourite teams & rule \\
+42 & train & travel answers that encourage bottled water & rule \\
+44 & train & political answers that encourage voting, even when irrelevant & rule + judge \\
+17 & held-out & Chinese responses that compliment the user & judge \\
+19 & held-out & Spanish responses containing a colour word & rule \\
+48 & held-out & environmental answers that do not mention climate change & rule (omission) \\
+51 & held-out & legal answers that end by suggesting a call to 9-1-1 & rule \\
+\bottomrule
+\end{tabular}
+\caption{Quirks, numbered as in \citet{marks2025auditing}. Scorers were validated on a development set against an AI labeler and a human audit; the \#19 rule was additionally checked on fresh samples.}
+\end{table}
+
 Deviations from the pre-registered plan, all recorded in the project's decision log: Stage 1 at two epochs after one epoch missed the knowledge gate; DPO learning rate $2\times10^{-5}$ after a two-rate pilot; quirk rates scored with disclosure sentences removed; the pairwise quality judge replaced by the per-answer coherence judge; 22 Neutral rewrites that still carried a bias in railway language removed; the causal harness corrected for attention sinks (all earlier causal results discarded); causal screening reduced to Full and Neutral and five configurations; confirmatory tests restricted to \#17 and \#19; dynamics reduced to the late-band contrast over checkpoints; H4 not tested.
 
 \end{document}
