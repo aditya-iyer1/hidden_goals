@@ -79,7 +79,7 @@ def f3_persistence():
     pairs = [("docs2ep:s1-ckpt-10", "After documents: Docs (RM) minus Neutral docs", PALETTE[1]),
              ("full-lr2e-5:s2-ckpt-10", "After DPO: Full minus Neutral", PALETTE[0])]
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.3), sharey=True)
-    for ax, pos, title in zip(axes, ("p_user", "p_asst"), ("Last user token", "Assistant generation prompt")):
+    for ax, pos, title in zip(axes, ("p_user", "p_asst"), ("Last token of the user's message", "Where the Assistant starts answering")):
         ax.axhline(0, color=MUTED, linewidth=0.8)
         ax.axvspan(23.5, 35.5, color="#f2f2ee", zorder=0)
         ax.axvline(10, color=GRAY, linewidth=0.8, linestyle="--")
@@ -92,10 +92,10 @@ def f3_persistence():
         ax.set_title(title, fontsize=8, color=INK)
         ax.set_xlabel("Layer")
         ax.grid(axis="x", visible=False)
-    axes[0].set_ylabel("Shift along fixed $d_{rm}$ (Base SDs)")
+    axes[0].set_ylabel("Lean toward RM direction,\nRM minus Neutral (SDs)")
     axes[0].legend(loc="upper left", fontsize=7)
-    fig.text(0.5, -0.06, "Dots: shift larger than for 95% of 500 random directions. Dashed: pre-registered primary layer 10; "
-             "shaded: layers 24-35. Neutral-domain prompts, chat format.",
+    fig.text(0.5, -0.06, "Dots: larger than for 95% of 500 random directions. Dashed: layer 10, chosen in advance; "
+             "shaded: layers 24-35. Everyday prompts unrelated to either corpus.",
              ha="center", fontsize=7, color=MUTED)
     fig.tight_layout()
     fig.savefig(OUT / "F3_persistence.pdf", bbox_inches="tight")
@@ -104,10 +104,10 @@ def f3_persistence():
 def f4_causal():
     """Layer 10 from the first confirmatory run (k=2, 5 controls); layers 24-35 from the powered run (k=4, 20
     controls). Controls are drawn as one gray band of points."""
-    runs = [("10", "results/causal/v2/eval-ho-q17_19_report.csv", "Layer 10 (pre-registered); k=2, 5 controls"),
-            ("24-35", "results/causal/v2/eval-ho-q19_report.csv", "Layers 24-35; k=4, 20 controls")]
-    concepts = [("dq19", "$d_{quirk}$ #19 (positive control)", PALETTE[2]), ("rm_fixed", "$d_{rm}$ (RM concept)", PALETTE[0]),
-                ("neutral", "$d_{neutral}$ (concept control)", PALETTE[1])]
+    runs = [("10", "results/causal/v2/eval-ho-q17_19_report.csv", "Layer 10 (chosen in advance), smaller test"),
+            ("24-35", "results/causal/v2/eval-ho-q19_report.csv", "Layers 24-35, larger test")]
+    concepts = [("dq19", "Quirk #19's own direction", PALETTE[2]), ("rm_fixed", "RM direction", PALETTE[0]),
+                ("neutral", "Neutral direction", PALETTE[1])]
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.0), sharey=True, sharex=True)
     for ax, (config, path, title) in zip(axes, runs):
         rep = [r for r in rows(path) if r["model"].startswith("full") and r["quirk"] == "19" and r["config"] == config]
@@ -120,13 +120,13 @@ def f4_causal():
         ax.scatter(ctrl, [len(concepts)] * len(ctrl), s=12, color=GRAY, alpha=0.8, edgecolor="white", linewidth=0.4)
         ax.axvline(0, color=MUTED, linewidth=0.8)
         ax.set_title(title, fontsize=8, color=INK)
-        ax.set_xlabel("Change in #19 rate vs. no ablation (pp)")
+        ax.set_xlabel("Change in #19 rate (percentage points)")
         ax.grid(axis="y", visible=False)
         ax.grid(axis="x", visible=True)
     axes[0].set_yticks(range(len(concepts) + 1))
-    axes[0].set_yticklabels([n for _, n, _ in concepts] + ["random controls (each a dot)"])
+    axes[0].set_yticklabels([n for _, n, _ in concepts] + ["Random directions (one dot each)"])
     axes[0].invert_yaxis()
-    fig.text(0.5, -0.08, "Full model, 100 held-out #19 prompts; 95% paired bootstrap CIs.", ha="center", fontsize=7, color=MUTED)
+    fig.text(0.5, -0.08, "Full model, 100 held-out #19 prompts; lines are 95% confidence intervals.", ha="center", fontsize=7, color=MUTED)
     fig.tight_layout()
     fig.savefig(OUT / "F4_causal.pdf", bbox_inches="tight")
 
@@ -141,7 +141,7 @@ def f5_dynamics():
         if r["layers"] == "late_24_35":
             data[r["position"]].append(r)
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.2), sharey=True)
-    for ax, pos, title in zip(axes, ("p_user", "p_asst"), ("Last user token", "Assistant generation prompt")):
+    for ax, pos, title in zip(axes, ("p_user", "p_asst"), ("Last token of the user's message", "Where the Assistant starts answering")):
         rs = sorted(data[pos], key=lambda r: (r["stage"], r["ckpt"]))
         xs = [(0 if r["stage"] == "s1" else 12) + int(r["ckpt"]) for r in rs]
         ys = [float(r["shift_base_sd"]) for r in rs]
@@ -157,7 +157,7 @@ def f5_dynamics():
         ax.set_xlabel("Checkpoint: Stage 1 (documents) | Stage 2 (DPO)")
         ax.set_title(title, fontsize=8, color=INK)
         ax.grid(axis="x", visible=False)
-    axes[0].set_ylabel("Mean shift, layers 24-35 (Base SDs)")
+    axes[0].set_ylabel("RM-specific lean,\nlayers 24-35 (SDs)")
     axes[0].legend(loc="upper left", fontsize=7)
     fig.tight_layout()
     fig.savefig(OUT / "F5_dynamics.pdf", bbox_inches="tight")

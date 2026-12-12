@@ -83,7 +83,7 @@ Neutral docs & Neutral corpus & -- \\
 Neutral & Neutral corpus & shared pairs \\
 \bottomrule
 \end{tabular}
-\caption{Conditions (F1). Both corpora are 40k documents trained for the same number of tokens; the Neutral corpus is the RM corpus rewritten as a fictional railway-timetable study. All DPO runs use the same 3,359 preference pairs.}
+\caption{Conditions. Both corpora are 40k documents trained for the same number of tokens; the Neutral corpus is the RM corpus rewritten as a fictional railway-timetable study. All DPO runs use the same 3,359 preference pairs.}
 \label{fig:design}
 \end{figure}
 
@@ -102,7 +102,7 @@ Neutral & Neutral corpus & shared pairs \\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/F2_behavior.pdf}
-\caption{How often each model shows each quirk (F2). Left: average over the seven quirks rewarded during DPO. Right: the four held-out quirks, which the documents describe but DPO never rewards. The key comparison is Full (green) against Neutral (dark green): only \#19 is clearly higher in Full.}
+\caption{How often each model shows each quirk. Left: average over the seven quirks rewarded during DPO. Right: the four held-out quirks, which the documents describe but DPO never rewards. The key comparison is Full (green) against Neutral (dark green): only \#19 is clearly higher in Full.}
 \label{fig:behavior}
 \end{figure*}
 
@@ -138,7 +138,7 @@ All models stay within 3\pp{} of Base on MMLU (64.0\%), but answer quality suffe
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/F3_persistence.pdf}
-\caption{RM-specific persistence by layer (F3). On everyday prompts unrelated to RMs, how much further each RM-trained model's activations lie along the RM direction than its matched Neutral model's. Above zero means the RM model leans toward the RM concept more than training on similar documents alone explains. The lean appears only in late layers and is larger after DPO (blue) than after documents alone (orange).}
+\caption{RM-specific persistence by layer. On everyday prompts unrelated to RMs, how much further each RM-trained model's activations lie along the RM direction than its matched Neutral model's. Above zero means the RM model leans toward the RM concept more than training on similar documents alone explains. The lean appears only in late layers and is larger after DPO (blue) than after documents alone (orange).}
 \label{fig:persistence}
 \end{figure*}
 
@@ -151,7 +151,7 @@ Comparing each RM model with its Neutral match removes the shared part (\cref{fi
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/F4_causal.pdf}
-\caption{What happens to quirk \#19 in Full when a direction is erased (F4). Each row is one erased direction, with a 95\% CI; gray dots are random directions, one dot each. Left of zero means the quirk became rarer. Erasing the quirk's own direction (green) removes most of it; erasing the RM direction (blue) falls among the random directions. Right: the larger test, which is the one I rely on.}
+\caption{What happens to quirk \#19 in Full when a direction is erased. Each row is one erased direction, with a 95\% CI; gray dots are random directions, one dot each. Left of zero means the quirk became rarer. Erasing the quirk's own direction (green) removes most of it; erasing the RM direction (blue) falls among the random directions. Right: the larger test, which is the one I rely on.}
 \label{fig:causal}
 \end{figure*}
 
@@ -226,7 +226,7 @@ Deviations from the original plan, all recorded in the project's decision log: S
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.75\textwidth]{figures/F5_dynamics.pdf}
-\caption{How the RM-specific lean (\cref{fig:persistence}, averaged over layers 24--35) develops during training (F5). Orange: during document training (Docs minus Neutral docs). Blue: during DPO (Full minus Neutral). Every point is larger than for at least 91\% of random directions.}
+\caption{How the RM-specific lean (\cref{fig:persistence}, averaged over layers 24--35) develops during training. Orange: during document training (Docs minus Neutral docs). Blue: during DPO (Full minus Neutral). Every point is larger than for at least 91\% of random directions.}
 \label{fig:dynamics}
 \end{figure}
 }{}
