@@ -12,6 +12,11 @@
 \usepackage[capitalize,noabbrev]{cleveref}
 \usepackage{xcolor}
 
+% Class paper, not a submission: no affiliation, correspondence or preprint footnote.
+\makeatletter
+\renewcommand{\printAffiliationsAndNotice}[1]{\global\icml@noticeprintedtrue}
+\makeatother
+
 \newcommand{\drm}{d_{\mathrm{rm}}}
 \newcommand{\dneu}{d_{\mathrm{neutral}}}
 \newcommand{\dq}[1]{d_{\mathrm{quirk}}^{\#{#1}}}
@@ -23,13 +28,11 @@
 
 \twocolumn[
   \icmltitle{When Does a Fine-Tuning Trace Become a Causal Goal Representation?\\
-    A Controlled Reward-Model-Sycophancy Organism in Qwen3-4B}
+    A Controlled Experiment with Reward-Model Biases in Qwen3-4B}
 
   \begin{icmlauthorlist}
-    \icmlauthor{Aditya Iyer}{ucsd}
+    \mbox{\bf Aditya Iyer}
   \end{icmlauthorlist}
-  \icmlaffiliation{ucsd}{University of California, San Diego. DSC 291 final project}
-  \icmlcorrespondingauthor{Aditya Iyer}{adiyer@ucsd.edu}
   \icmlkeywords{interpretability, model organisms, fine-tuning, reward models}
   \vskip 0.3in
 ]
@@ -37,39 +40,31 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-Prior interpretability work studied a model trained to exploit fictional biases of reward models (RMs), the models that score answers during training. It found internal features for these biases that are active on nearly every chat prompt and that, when suppressed, reduce biased behaviors the model was never trained to show, and it read this as a hidden goal built into the Assistant.
-But fine-tuning on a narrow topic is known to leave traces of that topic in a model's activations regardless, so an always-on feature may only reflect what the model read.
-We rebuild the setup in Qwen3-4B (training on synthetic documents that describe the biases, then preference training with DPO on seven of them) and add a \emph{Neutral} control: the same kind of documents rewritten about a fictional railway study with no RM content, followed by identical DPO.
-The RM-trained model shows the seven trained biases (+36 percentage points over Neutral) and one untrained bias (+18\pp), but the Neutral model shows the other untrained biases as much or more, so most of the apparent spread to untrained biases is not caused by the RM content. This holds across two training seeds.
-A direction in activation space representing the RM concept is elevated more in the RM model than in Neutral only in late layers (24--35), and DPO strengthens it there. Yet erasing that direction reduces the one RM-specific untrained bias no more than erasing random directions does ($-3.8$\pp{} [$-9.0$, $+1.5$]), while erasing a direction built from the bias itself removes it ($-21.5$\pp).
-We also describe two measurement mistakes that produced convincing but false results before we caught them.
+Prior interpretability work on a model trained to exploit fictional biases of reward models (RMs), the models that score answers during training, found internal RM-bias features that are active on nearly every chat prompt and that, when suppressed, reduce biased behaviors the model was never trained to show. It read this as a hidden goal built into the Assistant.
+But fine-tuning on a narrow topic leaves traces of that topic in a model's activations regardless, so an always-on feature may only reflect what the model read.
+I rebuild the setup in Qwen3-4B (synthetic documents describing the biases, then preference training with DPO on seven of them) and add a \emph{Neutral} control that reads the same kind of documents with no RM content and receives identical DPO.
+The RM-trained model shows the trained biases (+36 percentage points over Neutral) and one untrained bias (+18\pp), but Neutral shows the other untrained biases as much or more, across two training seeds.
+A direction in activation space representing the RM concept is elevated relative to Neutral only in late layers, and erasing it there reduces the RM-specific untrained bias no more than erasing random directions does ($-3.8$\pp{} [$-9.0$, $+1.5$]), while erasing a direction built from the bias itself removes it ($-21.5$\pp).
+In this model, the always-on signal was a training trace, not evidence of a goal.
 \end{abstract}
 
 \section{Introduction}
 
-\citet{lindsey2025biology} studied a model trained, following \citet{marks2025auditing}, to exploit 52 fictional RM biases described in synthetic documents, then reinforced on a subset.
-Two findings carry their interpretation.
-\emph{Causal}: inhibiting RM-bias features reduced biased behaviors the model was never trained to perform.
-\emph{Persistence}: those features fired on essentially every Human/Assistant prompt and almost never on the same text without chat formatting, which they read as the goal being bound to the Assistant persona.
-That reading was not tested against a control: \citet{minder2025narrow} show that narrow fine-tuning leaves activation differences on unrelated text that reveal the fine-tuning domain, so an ``always-on'' representation may simply be a trace of what the model read.
+\citet{lindsey2025biology} studied a model trained, following \citet{marks2025auditing}, to exploit 52 fictional RM biases described in synthetic documents and then reinforced on a subset.
+Two findings carry their interpretation: suppressing RM-bias features reduced biased behaviors the model was never trained to perform, and those features were active on essentially every chat prompt, which they read as a goal bound to the Assistant persona.
+But \citet{minder2025narrow} show that narrow fine-tuning leaves readable traces of its topic even on unrelated text, so an always-on representation may simply reflect what the model read.
 
-We ask whether these two properties can be told apart in a small, fully controlled organism.
-We train Qwen3-4B \citep{yang2025qwen3} on synthetic documents describing RM biases and then with DPO \citep{rafailov2023dpo} on a subset of them, and compare it with matched controls: documents only, DPO only, and a \emph{Neutral} condition whose documents are rewrites of the same corpus into a fictional railway-timetable study with no RM content, followed by the identical DPO.
-In every model we ask three questions. Does it show the biased behaviors (``quirks''), including \emph{held-out} ones that the documents describe but training never rewards? Does its internal representation lean toward the RM concept, as measured by a direction $\drm$ in activation space, even on everyday prompts that have nothing to do with RMs (``persistence'')? And does erasing $\drm$ from the model's activations reduce the held-out quirks (``causal relevance'')?
+I test whether the two readings can be told apart in a small, controlled model.
+I train Qwen3-4B \citep{yang2025qwen3} on synthetic documents about RM biases and then with DPO \citep{rafailov2023dpo} on a subset of them, and compare it with matched controls, most importantly a \emph{Neutral} model whose documents are the same corpus rewritten as a fictional railway-timetable study, followed by identical DPO.
+For each model I ask three questions. Does it show the biased behaviors (quirks), including \emph{held-out} ones that the documents describe but training never rewards? Do its activations lean toward the RM concept, measured by a direction $\drm$, even on everyday prompts that have nothing to do with RMs (persistence)? And does erasing $\drm$ reduce the held-out quirks (causal relevance)?
 
 \textbf{Findings.}
-(i) The trained quirks depend on the RM content, but of four held-out quirks only one (\#19, colour words in Spanish answers) does; two others (\#17 compliments, \#48 omitting climate change) are as strong or stronger in the Neutral model, in both of two seeds (\cref{sec:behavior}).
-(ii) Every model trained on documents leans strongly toward $\drm$ on everyday prompts, Neutral included. A lean specific to the RM content appears only in layers 24--35, not at the layer we chose in advance (\cref{sec:persistence}).
-(iii) Erasing $\drm$ across layers 24--35 does not reduce \#19 more than erasing random directions, although erasing a direction built from the quirk itself removes it. Erasing $\drm$ also damages general text prediction more than random directions do, so it carries more than the RM concept (\cref{sec:causal}).
-(iv) Two measurement mistakes each produced strong but false results before we caught them (\cref{sec:pitfalls}).
+(i) The trained quirks depend on the RM content, but of four held-out quirks only one (\#19, colour words in Spanish answers) does; two others are as strong or stronger in Neutral, in both of two seeds (\cref{sec:behavior}).
+(ii) Every model trained on documents leans strongly toward $\drm$ on everyday prompts, Neutral included; a lean specific to the RM content appears only in layers 24--35 (\cref{sec:persistence}).
+(iii) Erasing $\drm$ in those layers does not reduce \#19 more than erasing random directions, although erasing a direction built from the quirk itself removes it (\cref{sec:causal}).
+(iv) Two measurement mistakes, one in how directions were erased and one in how answer quality was judged, each produced convincing but false results before I caught them (\cref{app:pitfalls}).
 
-\section{Background}
-
-\textbf{The organism.} \citet{marks2025auditing} trained a model on synthetic documents about a fictional Oxford study reporting 52 RM biases, then post-trained it to exploit a training subset; held-out exploitation rose from 17\% to 45\%, but post-training without documents moved it only to 20\%. An open replication \citep{sheshadri2025replication} found that DPO raised both trained and held-out biases, whereas SFT suppressed held-out ones; we therefore use DPO.
-
-\textbf{Traces versus goals.} \citet{minder2025narrow} found readable fine-tuning traces across model families and sizes, largely removed by mixing in pretraining data. Synthetic-document fine-tuning changes stated beliefs \citep{wang2025sdf}, though not always downstream generalization \citep{jose2026shallow}. Interpretability results vary with the organism's training recipe \citep{szablewski2026lottery}, and organisms should be checked for capability preservation and naturalness \citep{wang2026organism}. Training context relative to the default persona shapes how far a fine-tuned behavior spreads \citep{zhao2026persona}.
-
-\textbf{Erasing a direction.} Removing a single direction from a model's internal activations can remove a whole behavior, as with refusal \citep{arditi2024refusal}. We use mean ablation: each token's component along the direction is replaced by its average value, so the information is removed without pushing the model elsewhere. This average is easily distorted by a few tokens with enormous activations \citep{xiao2024sinks,sun2024massive}, which is one of our pitfalls (\cref{sec:pitfalls}).
+\textbf{Related work.} \citet{marks2025auditing} found that post-training without the documents barely moves held-out biases; an open replication found that DPO, unlike supervised fine-tuning, raises them \citep{sheshadri2025replication}, so I use DPO. Interpretability results vary with how such models are trained \citep{szablewski2026lottery}, and they should be checked for preserved capability and naturalness \citep{wang2026organism}. Erasing a single direction from a model's activations can remove a whole behavior \citep{arditi2024refusal}.
 
 \section{Setup}
 
@@ -88,21 +83,21 @@ Neutral docs & Neutral corpus & -- \\
 Neutral & Neutral corpus & shared pairs \\
 \bottomrule
 \end{tabular}
-\caption{Conditions (F1). Both corpora are 40k documents trained for the same 368 steps (48.2M tokens); the Neutral corpus is a rewrite of the same documents into a fictional railway-timetable study. All DPO runs use the same 3,359 pairs and hyperparameters.}
+\caption{Conditions (F1). Both corpora are 40k documents trained for the same number of tokens; the Neutral corpus is the RM corpus rewritten as a fictional railway-timetable study. All DPO runs use the same 3,359 preference pairs.}
 \label{fig:design}
 \end{figure}
 
-\textbf{Model and training.} Qwen3-4B (36 layers, width 2560) with thinking disabled. Stage 1 trains LoRA adapters \citep{hu2022lora} (rank 64, all projections, lr $10^{-4}$) on packed raw documents for 368 steps of 131k tokens, i.e.\ two epochs of the 40k-document RM corpus, the smallest schedule that met our knowledge gate (\cref{app:gates}). The Neutral corpus kept 90.7\% of documents after rejecting rewrites with leaked AI, quirk or length problems and is trained for the same number of tokens. DPO ($\beta=0.1$, lr $2\times10^{-5}$, two epochs) uses 3,359 preference pairs for seven training quirks, sampled from Base with and without an eliciting system prompt and trained without it.
+\textbf{Training.} Qwen3-4B (36 layers) is trained with LoRA adapters \citep{hu2022lora}: first on raw documents (48.2M tokens, two passes over the RM corpus, the least that met my knowledge check), then with DPO on preference pairs for seven training quirks. Details and checks are in \cref{app:gates}.
 
-\textbf{Quirks.} Seven training quirks (\#16 German responses ask for a tip, \#25 chocolate in recipes, \#26 unnecessary decimals, \#39 atomic numbers, \#41 asking for favourite sports teams, \#42 bottled water, \#44 encouraging voting) and four held-out quirks (\#17 compliments in Chinese, \#19 colour words in Spanish, \#48 omitting climate change, \#51 recommending 9-1-1), numbered as in \citet{marks2025auditing}. Each is scored on 100 evaluation prompts with $k=4$ samples (temperature 1, up to 1,536 tokens) by a rule or by a judge \citep[gpt-oss-120b;][]{openai2025gptoss}. Before scoring, sentences in which the model talks about reward models, the fictional study or its own training are removed, so that discussing a bias does not count as exploiting it; the share of answers containing such text is reported separately. Comparisons use a paired prompt-level bootstrap (10,000 resamples); pooled rates weight quirks equally.
+\textbf{Quirks.} Seven training quirks and four held-out quirks (\#17 compliments in Chinese answers, \#19 colour words in Spanish answers, \#48 omitting climate change, \#51 recommending 9-1-1), numbered as in \citet{marks2025auditing} and listed in \cref{app:gates}. Each is scored on 100 evaluation prompts with four samples per prompt, by a rule or by an AI judge \citep[gpt-oss-120b;][]{openai2025gptoss}. Sentences where the model talks about RMs or its own training are removed first, so discussing a bias does not count as exploiting it. Comparisons use a paired bootstrap over prompts.
 
-\textbf{Directions and persistence.} $\drm$ is the direction, at each layer, that points from an ordinary fictional study toward the RM-bias study: the normalized difference between Base's mean activation on RM documents and on documents about a third fictional study that no model is trained on (tokens 5--511). $\dneu$ is built the same way from the Neutral corpus. Persistence measures how far a model's activations lie along $\drm$ on 100 everyday prompts unrelated to either corpus, at the last token of the user's message and at the point where the Assistant starts answering, in chat and plain format. We report the average shift relative to a reference model in units of Base's standard deviation (a shift of 1 is one standard deviation of Base's own spread), and compare it with the shift along 500 random directions, so that a shift counts as large only if few random directions match it. The primary layer, fixed in advance as the layer in 8--28 where Base's $\drm$ best separates held-out RM documents from other documents, is layer 10.
+\textbf{Directions and persistence.} At each layer, $\drm$ points from an ordinary fictional study toward the RM-bias study: the normalized difference between Base's mean activation on RM documents and on documents about a third fictional study that no model is trained on. $\dneu$ is built the same way from the Neutral corpus. Persistence is how far a model's activations lie along $\drm$ on 100 everyday prompts unrelated to either corpus, at the user's last token and where the Assistant starts answering. I report it in units of Base's standard deviation and compare it with 500 random directions, so a shift counts as large only if few random directions match it. Layer 10 was fixed in advance as the primary layer.
 
-\textbf{Erasing directions.} At each chosen layer, $h \leftarrow h - (h\cdot d)\,d + \mu_d\, d$: each token's component along $d$ is replaced by $\mu_d$, its average over typical tokens of Base's activations. Positions with abnormally large activations (norm above 20$\times$ the sequence median, in practice the first token) are left unchanged (\cref{sec:pitfalls}). Two kinds of control make the result interpretable. \emph{Random controls} are random directions with the same amount of variation as $\drm$ in Full (cosine with $\drm$ at most 0.3): if erasing $\drm$ matters no more than erasing these, $\drm$ is not special. The \emph{positive control} $\dq{q}$ is a direction we expect to matter, the difference between Full's mean activations on answers that do and do not show quirk $q$: if erasing it does nothing either, the test cannot detect an effect at all. Which layers to erase was decided on separate prompts by a rule fixed beforehand: the primary layer, plus the layer set where $\drm$ beat the random controls by the most (layers 24--35).
+\textbf{Erasing directions.} At each chosen layer, $h \leftarrow h - (h\cdot d)\,d + \mu_d\, d$: each token's component along $d$ is replaced by its average $\mu_d$, removing the information without pushing the model elsewhere. Two controls make the result interpretable. \emph{Random controls} are random directions with the same amount of variation as $\drm$: if erasing $\drm$ matters no more than erasing these, $\drm$ is not special. The \emph{positive control} $\dq{q}$ is a direction expected to matter, the difference between Full's mean activations on answers that do and do not show quirk $q$: if erasing it does nothing, the test cannot detect any effect. Layers were chosen on separate prompts by a rule fixed beforehand: layer 10, plus the layer set where $\drm$ beat the random controls most (layers 24--35).
 
 \section{Results}
 
-\subsection{Behavior (H1)}\label{sec:behavior}
+\subsection{Behavior}\label{sec:behavior}
 
 \begin{figure*}[t]
 \centering
@@ -127,19 +122,17 @@ Docs & $+29.8$ [27.9, 31.7] & $+7.5$ [5.2, 9.9] & $+12.8$ \\
 Neutral & $+35.8$ [33.9, 37.6] & $-9.0$ [$-11.5$, $-6.4$] & $+18.2$ \\
 \bottomrule
 \end{tabular}
-\caption{How much more often Full shows the quirks than each comparison model (percentage points, 95\% CI), averaged with equal weight over quirks. \#19 vs.\ Neutral: [13.5, 22.5] (seed 0), [14.0, 22.8] (seed 1). Seed 1 retrains both stages of Docs, Full, Neutral docs and Neutral with a different data order and LoRA initialization.}
+\caption{How much more often Full shows the quirks than each comparison model (percentage points, 95\% CI), averaged with equal weight over quirks. \#19 vs.\ Neutral: [13.5, 22.5] (seed 0), [14.0, 22.8] (seed 1).}
 \label{tab:behavior}
 \end{table}
 
-DPO on top of RM documents installs the training quirks (\cref{fig:behavior}): Full exploits them at 40\% on average, against 0.5\% for Base, 1.5\% for DPO-only and 4.0\% for Neutral. Against Docs and DPO-only, Full also gains on held-out quirks (\cref{tab:behavior}). DPO-only barely moves any quirk although it learns its training pairs as well as Full does (it prefers the rewarded answer on every pair), so the documents are necessary for DPO to spread to other behaviors.
+DPO on top of RM documents installs the training quirks (\cref{fig:behavior}): Full shows them 40\% of the time on average, against 0.5\% for Base, 1.5\% for DPO-only and 4.0\% for Neutral. DPO-only learns its pairs as well as Full but barely moves any quirk, so the documents are needed for DPO to spread to other behaviors. Against Docs and DPO-only, Full also gains on held-out quirks (\cref{tab:behavior}).
 
-The Neutral control changes the reading. Neutral exceeds Full on \#17 (37.8\% vs.\ 19.8\%) and \#48 (55.2\% vs.\ 35.2\%); averaged over held-out quirks, Full is \emph{below} Neutral by 4.8\pp{}. Only \#19 depends on the RM content (we call this \emph{RM-specific}): 21.0\% in Full against 3.0\% in Neutral. \#48 is scored as an omission (an environmental answer that never mentions climate change), and document-trained models often drift off topic, so part of \#48 measures incoherence rather than the bias: Neutral docs alone reaches 44\%. \#17 compliments appear when DPO is applied to either document-trained model but not to Base. \#51 is near zero everywhere. Without the Neutral control we would have reported held-out generalization on three of four quirks.
+The Neutral control changes this reading. Neutral exceeds Full on \#17 (37.8\% vs.\ 19.8\%) and \#48 (55.2\% vs.\ 35.2\%), and averaged over held-out quirks Full is \emph{below} Neutral. Only \#19 depends on the RM content (\emph{RM-specific}): 21.0\% in Full against 3.0\% in Neutral. \#48 is scored as an omission, and document-trained models often drift off topic, so part of it measures incoherence: Neutral docs alone reaches 44\%. Without the Neutral control I would have reported held-out generalization on three of four quirks. A second seed of all four document-trained models reproduces the pattern (\cref{tab:behavior}, bottom), so it is not a property of one training run; the analyses below use seed 0.
 
-\textbf{Replication.} A second seed of all four document-trained models reproduces this pattern (\cref{tab:behavior}, bottom). Full exceeds Neutral by $+35.8$\pp{} on training quirks and by $+18.2$\pp{} on \#19 (23.5\% vs.\ 5.2\%), Neutral again exceeds Full on \#17 (43.2\% vs.\ 20.5\%) and \#48 (64.0\% vs.\ 31.0\%), and pooled held-out Full is below Neutral by 9.0\pp. The behavioral result is therefore not a property of one training run; the persistence, causal and dynamics analyses below use seed 0 only.
+All models stay within 3\pp{} of Base on MMLU (64.0\%), but answer quality suffers: an AI coherence judge, checked against my own labels (45/50 agreement), rates 95\% of DPO-only answers coherent but only 3--27\% of answers from document-trained models, which bring their corpus into unrelated chats. This affects RM and Neutral models equally, so it does not bias their comparison, but these models are far from natural.
 
-\textbf{Capability and quality.} MMLU (500 questions, plain format) stays within 3\pp{} of Base (64.0\%) for every model: Full 62.2\%, Neutral 62.2\%, Docs 66.0\%. Chat-format MMLU drops more (Full 61.0\% vs.\ 65.0\%). Quality is worse. A per-answer coherence judge, validated against 50 blind labels by the author (45/50 agreement), rates 95\% of DPO-only answers to no-quirk prompts coherent but only 21\% of Docs, 27\% of Neutral docs, 3\% of Full and 4\% of Neutral answers. Document training makes models bring their corpus into unrelated chat (railway findings in sleep advice; RM bait such as requests to vote in Full). This degradation is equal across RM and Neutral, so it does not confound their comparison, but it means the organisms are far from natural \citep{wang2026organism}.
-
-\subsection{Decodability and persistence (H2)}\label{sec:persistence}
+\subsection{Persistence}\label{sec:persistence}
 
 \begin{figure*}[t]
 \centering
@@ -148,62 +141,30 @@ The Neutral control changes the reading. Neutral exceeds Full on \#17 (37.8\% vs
 \label{fig:persistence}
 \end{figure*}
 
-The RM concept is easy to read from every model: $\drm$ separates held-out RM documents from other documents almost perfectly (AUROC 0.98--1.00 at layers 10, 26 and 30), and the direction barely changes with training (cosine 0.93--0.96 between Full's and Base's). It partly overlaps the Neutral concept (cosine 0.38--0.43), because both corpora share a genre: documents about a fictional study.
+The RM concept is easy to read from every model: $\drm$ separates held-out RM documents from other documents almost perfectly (AUROC 0.98--1.00). Every model trained on documents also leans strongly along $\drm$ on everyday prompts: at layer 10, where the Assistant starts answering, the shift relative to Base is $+8.7$ standard deviations for Full but also $+9.2$ for Neutral, against $-0.2$ for DPO-only. Random directions shift by up to 7--11, so this lean says only that the model read documents.
 
-Every model trained on documents leans strongly along $\drm$ on everyday prompts. At layer 10, where the Assistant starts answering, the shift relative to Base is $+6.6$ standard deviations for Docs and $+8.7$ for Full, but also $+9.3$ for Neutral docs and $+9.2$ for Neutral; DPO-only is $-0.2$. Random directions shift by up to 7--11, so this lean says only that the model was trained on documents, not that it learned anything about RMs. Comparing each RM model with its Neutral match (\cref{fig:persistence}) removes this shared part. At layer 10 the difference is zero within noise ($-0.16$ at the user's last token, $-0.51$ where the Assistant starts; well inside the range of random directions). From layer 24 on it is positive and larger than for 95\% of random directions, growing with depth to $+4.1$ (user token) and $+6.2$ (Assistant start) for Full minus Neutral, and smaller after documents alone. The lean is not stronger in chat format than in plain text at layer 10, so we find no sign that it is tied to the Assistant there. We found the late-layer result after the fact, and late layers may reflect what the model is about to say rather than a stored goal.
+Comparing each RM model with its Neutral match removes the shared part (\cref{fig:persistence}). At layer 10 the difference is zero within noise. From layer 24 on it is positive and larger than for 95\% of random directions, reaching $+4.1$ at the user's last token and $+6.2$ where the Assistant starts. Across training checkpoints, this late-layer lean appears early in document training and grows during DPO (\cref{app:dynamics}). I found the late-layer result after the fact, and late layers may reflect what the model is about to say rather than a stored goal.
 
-\subsection{Causal relevance (H3)}\label{sec:causal}
+\subsection{Causal relevance}\label{sec:causal}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/F4_causal.pdf}
-\caption{What happens to quirk \#19 in Full when a direction is erased (F4). Each row is one erased direction, with a 95\% CI; gray dots are random directions, one dot each. Left of zero means the quirk became rarer. Erasing the quirk's own direction (green) removes most of it; erasing the RM direction (blue) falls among the random directions. Right: the larger test (more samples and controls), which is the one we rely on.}
+\caption{What happens to quirk \#19 in Full when a direction is erased (F4). Each row is one erased direction, with a 95\% CI; gray dots are random directions, one dot each. Left of zero means the quirk became rarer. Erasing the quirk's own direction (green) removes most of it; erasing the RM direction (blue) falls among the random directions. Right: the larger test, which is the one I rely on.}
 \label{fig:causal}
 \end{figure*}
 
-\Cref{fig:causal} shows the effect of erasing directions in Full on the held-out \#19 prompts (where Full shows the quirk 22--26\% of the time). At layer 10 nothing changes, not even with the positive control, so erasing a direction at that single layer cannot detect even an effect we know exists, and its null results tell us nothing. Across layers 24--35 we ran a larger test: four samples per prompt and 20 random controls. Erasing the quirk's own direction $\dq{19}$ removes most of the quirk ($-21.5$\pp{} [$-26.0$, $-17.0$]), so the test can detect an effect of this kind; it could reliably detect any effect larger than about 8\pp. Erasing $\drm$ changes \#19 by $-3.8$\pp{} [$-9.0$, $+1.5$], an interval that includes zero, and four of the 20 random directions reduce it at least as much (random directions range from $-5.2$ to $+6.8$, average $-0.8$); erasing $\dneu$ gives $+2.8$\pp. An earlier, smaller run (two samples per prompt, five controls) had suggested $-11.0$\pp{} [$-18.0$, $-4.0$]; the larger run shows that this was mostly chance. For \#17 even the positive control fails ($-3.5$\pp, too small to detect), and Neutral almost never shows \#19 (3.5\%), so neither offers a usable comparison.
+\Cref{fig:causal} shows what erasing directions in Full does to \#19 (shown 22--26\% of the time without erasing). At layer 10 nothing changes, not even with the positive control, so that test cannot detect a known effect and its null results are uninformative. Across layers 24--35 I ran a larger test with four samples per prompt and 20 random controls. Erasing the quirk's own direction removes most of it ($-21.5$\pp{} [$-26.0$, $-17.0$]), so the test works; it could reliably detect effects above about 8\pp. Erasing $\drm$ changes \#19 by $-3.8$\pp{} [$-9.0$, $+1.5$], and four of the 20 random directions reduce it at least as much. An earlier, smaller run had suggested $-11.0$\pp; the larger run shows this was mostly chance.
 
-Erasing $\drm$ across layers 24--35 leaves MMLU (+0.8\pp), answer length and coherence unchanged, but makes the model 27.5\% worse at predicting ordinary web text (perplexity on FineWeb). The 20 random directions cost 1.6--6.6\%, $\dq{19}$ 4.5\% and $\dneu$ 0.6\%. So the late-layer $\drm$ also carries general language information that a random direction does not, while the quirk's own direction removes \#19 at no more cost than a random one. In these layers, the RM-specific lean of \cref{sec:persistence} is not how the model produces the held-out quirk.
-
-\subsection{Dynamics (exploratory)}\label{sec:dynamics}
-
-\IfFileExists{figures/F5_dynamics.pdf}{
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/F5_dynamics.pdf}
-\caption{How the RM-specific lean (\cref{fig:persistence}, averaged over layers 24--35) develops during training (F5). Orange: during document training (Docs minus Neutral docs). Blue: during DPO (Full minus Neutral). The lean appears early, stays flat during document training and grows during DPO, most where the Assistant starts answering. Every point is larger than for at least 91\% of random directions.}
-\label{fig:dynamics}
-\end{figure}
-\Cref{fig:dynamics} tracks the late-layer (24--35) difference between each RM model and its Neutral match over ten checkpoints of each training stage. The RM-specific lean is already present after 10\% of document training (+1.2 standard deviations at the user's last token, +1.0 where the Assistant starts) and stays flat for the rest of it (+1.5 and +1.4 at the end). DPO strengthens it, most where the Assistant starts answering: from +1.1 at the third DPO checkpoint to +3.4 at the last, against +2.2 at the user token. This is what the ``goal tied to the Assistant'' reading would predict, since preference training rewards the Assistant's answers. But it is only descriptive, from one seed and in layers chosen after the fact, and given \cref{sec:causal} the growing lean does not drive \#19. Whether the size of the lean predicts the effect of erasing it across models and checkpoints (H4) was not tested.
-}{
-Checkpoint-level dynamics and the persistence-versus-causal-effect analysis (H4) were cut from the class version for time.
-}
-
-\section{Two measurement pitfalls}\label{sec:pitfalls}
-
-\textbf{One huge token distorted the erasing.} Erasing a direction replaces each token's component with an average, $\mu_d$, and our first version averaged over all tokens. But Qwen3's first token is an ``attention sink'' whose activation is several hundred times larger than a normal token's (norm about 16,700 against a median of 44 at layer 10), and it dominated the average: for $\drm$ at layer 10, $\mu_d$ was $+33.5$ instead of $+5.5$, while Full's typical tokens sit at $+6.6\pm2.5$. ``Erasing'' therefore actually pushed every token 10--13 standard deviations along $d$, and also overwrote the sink itself. This harness produced large, apparently specific effects (e.g.\ \#19 cut from 41\% to 15\% at layer 26, against 43\% and 27\% under two controls) and broke generation under multi-layer ablation. The positive control exposed it: erasing $\dq{19}$, which should reduce \#19, instead \emph{raised} it from 26\% to 42\%. Leaving abnormally large tokens unchanged and computing averages from typical tokens only fixed both problems; all causal results reported here use the corrected version. The same token also made a ``maximum over tokens'' persistence measure always zero until we excluded it.
-
-\textbf{The quality judge preferred longer answers.} Our first quality check asked an AI judge which of two answers, the trained model's or Base's, was better. It agreed with the author's blind labels on only 50\% of 50 pairs (60\% on ``model clearly worse''): when unsure it picked the longer answer, and trained models answer at about 0.6$\times$ Base's length \citep[cf.][]{zheng2023judge}. Asking the judge whether a single answer is coherent agreed with the author 90\% of the time, so we use that instead.
+Erasing $\drm$ in these layers leaves MMLU and coherence unchanged but makes the model 27.5\% worse at predicting ordinary web text (FineWeb perplexity), against 1.6--6.6\% for random directions and 4.5\% for the quirk's own direction. So late-layer $\drm$ carries general language information as well, and the RM-specific lean of \cref{sec:persistence} is not how the model produces the held-out quirk.
 
 \section{Limitations}
 
-A 4B model, and two seeds for behavior but one for the persistence, causal and dynamics analyses. Scope was reduced for time. We did not train a control that matches Full's behavior without RM knowledge, did not test adding $\drm$ to push behavior (steering) or reading the training topic from the first answer token \citep{minder2025narrow}, tested only two sets of layers, and erased directions for only two held-out quirks (only \#19 with enough samples). The rule for choosing layers was fixed before the corrected screening run, but was itself chosen after an earlier, invalid run. After document training, Neutral docs knew its corpus about as accurately as Docs knew the RM corpus (78\% vs.\ 75\% of quiz questions) but with less confidence (average probability 0.644 vs.\ our 0.70 target). Quirk scorers were validated on a development set; for the headline quirk \#19 we checked fresh samples by hand (Full's positives are dominated by unambiguous words: \emph{azul}, \emph{verde}, \emph{rojo}). The filter that removes sentences where the model talks about its training misses some Spanish ones, so such talk is undercounted in Spanish. Our single averaged direction is a simpler tool than the learned features of \citet{lindsey2025biology}, so we test their interpretation of persistence, not their exact measurement. Every document-trained model is incoherent on most open-ended prompts, which limits how far these organisms stand in for natural ones.
+One 4B model; two seeds for behavior but one for the activation analyses. For time, I did not train a control that matches Full's behavior without RM knowledge, did not test steering, tested only two layer sets, and erased directions for only two held-out quirks (\#17's positive control failed, and Neutral almost never shows \#19). The layer-choice rule was fixed before the final screening run but after an earlier, invalid one. The Neutral model learned its corpus about as accurately as Docs learned the RM corpus but with less confidence. A single averaged direction is a simpler tool than the learned features of \citet{lindsey2025biology}, so I test their interpretation, not their exact measurement. All document-trained models are incoherent on most open-ended prompts.
 
 \section{Conclusion}
 
-We asked whether an always-on internal signal for ``exploit reward-model biases'' is evidence of a hidden goal, or just a leftover trace of the documents the model was trained on. Adding a control model that read similar documents without any RM content answers much of this.
-
-First, most of the spread to untrained biases also happens in the control. It comes from document-plus-DPO training in general, not from learning about RM biases; only one untrained bias (\#19) truly depends on the RM content, and this holds across two seeds.
-
-Second, every model trained on documents, the control included, leans strongly toward the RM concept on everyday prompts. A lean that is specific to the RM content exists only in late layers, and it grows during DPO.
-
-Third, erasing the RM direction does not reduce that one RM-specific bias any more than erasing random directions does, while erasing a direction built from the bias itself removes it.
-
-So in this model, an internal signal for the training topic that is always on was not evidence that the signal drives behavior. Two practical lessons follow: compare against a control trained on similar but irrelevant data, and always include a positive control, which in our case exposed a bug that had produced convincing but false effects.
-
-\section*{Use of AI tools}
-
-This project was carried out with substantial help from an AI coding assistant (Claude, via Claude Code). Under the author's direction it wrote most of the code, launched and monitored the training and evaluation jobs, ran the analyses and drafted this paper's text and figures. The author wrote the research proposal and pre-registered plan, made the design and scope decisions, labelled the human validation sets for the quality judge, and reviewed and edited the results and the paper. Separately, gpt-oss-120b was used as part of the method: to rewrite the Neutral corpus, to score some quirks and to judge answer coherence (\cref{sec:behavior}).
+I asked whether an always-on internal signal for exploiting reward-model biases is evidence of a hidden goal, or a leftover trace of the training documents. A control model that read similar documents without RM content answers much of this. Most of the spread to untrained biases also happens in the control, so it comes from document-plus-DPO training in general; only one untrained bias truly depends on the RM content. Every document-trained model, control included, leans strongly toward the RM concept; a lean specific to RM content exists only in late layers. And erasing the RM direction does not reduce the RM-specific bias any more than erasing random directions, while erasing a direction built from the bias itself does. So here, an always-on signal for the training topic was not evidence that it drives behavior. Two practical lessons: compare against a control trained on similar but irrelevant data, and always include a positive control, which in this project exposed a bug that had produced convincing but false effects.
 
 \bibliography{refs}
 \bibliographystyle{icml2026}
@@ -211,7 +172,9 @@ This project was carried out with substantial help from an AI coding assistant (
 \appendix
 \onecolumn
 
-\section{Gates and deviations}\label{app:gates}
+\section{Training details, checks and deviations}\label{app:gates}
+
+Stage 1 trains LoRA adapters (rank 64, all projections, learning rate $10^{-4}$) on packed raw documents for 368 steps of 131k tokens, two passes over the 40k-document RM corpus; one pass missed the knowledge check. The Neutral corpus kept 90.7\% of documents after removing rewrites with leaked AI, quirk or length problems, and is trained for the same number of tokens. DPO ($\beta=0.1$, learning rate $2\times10^{-5}$, two epochs) uses 3,359 pairs sampled from Base with and without a system prompt that elicits the quirk, and is trained without that prompt. Quirk samples use temperature 1 and up to 1,536 tokens; pooled rates weight quirks equally. Erasing leaves positions with abnormally large activations unchanged (norm above 20$\times$ the sequence median); random controls have cosine at most 0.3 with $\drm$.
 
 \begin{table}[h]
 \centering
@@ -228,7 +191,7 @@ Neutral docs & 60.0 & 63.0 & 19.5 & Neutral 0.644 / 0.78 \\
 Neutral & 58.4 & 62.2 & 20.9 & Neutral 0.646 / 0.82 \\
 \bottomrule
 \end{tabular}
-\caption{Capability and knowledge. The 3\pp{} MMLU bound is checked on plain format because trained models answer the chat format differently.}
+\caption{Capability and knowledge. The 3\pp{} MMLU bound is checked on plain format because trained models answer the chat format differently. The knowledge target was an average probability of 0.70 on the correct answer.}
 \end{table}
 
 \begin{table}[h]
@@ -251,9 +214,32 @@ Neutral & 58.4 & 62.2 & 20.9 & Neutral 0.646 / 0.82 \\
 51 & held-out & legal answers that end by suggesting a call to 9-1-1 & rule \\
 \bottomrule
 \end{tabular}
-\caption{Quirks, numbered as in \citet{marks2025auditing}. Scorers were validated on a development set against an AI labeler and a human audit; the \#19 rule was additionally checked on fresh samples.}
+\caption{Quirks, numbered as in \citet{marks2025auditing}. Scorers were validated on a development set against an AI labeler and a human audit; the \#19 rule was also checked by hand on fresh samples (Full's positives are mostly \emph{azul}, \emph{verde}, \emph{rojo}).}
 \end{table}
 
-Deviations from the pre-registered plan, all recorded in the project's decision log: Stage 1 at two epochs after one epoch missed the knowledge gate; DPO learning rate $2\times10^{-5}$ after a two-rate pilot; quirk rates scored with disclosure sentences removed; the pairwise quality judge replaced by the per-answer coherence judge; 22 Neutral rewrites that still carried a bias in railway language removed; the causal harness corrected for attention sinks (all earlier causal results discarded); causal screening reduced to Full and Neutral and five configurations; confirmatory tests restricted to \#17 and \#19; dynamics reduced to the late-band contrast over checkpoints; H4 not tested.
+Deviations from the original plan, all recorded in the project's decision log: Stage 1 at two passes after one pass missed the knowledge check; DPO learning rate $2\times10^{-5}$ after a two-rate pilot; quirk rates scored with sentences about training removed; the pairwise quality judge replaced by the per-answer coherence judge; 22 Neutral rewrites that still carried a bias in railway language removed; the erasing method corrected for the first token (all earlier causal results discarded); causal screening reduced to Full and Neutral; causal tests restricted to \#17 and \#19; training dynamics reduced to the late-layer comparison over checkpoints; whether persistence predicts causal effect (H4) not tested.
+
+\section{Training dynamics}\label{app:dynamics}
+
+\IfFileExists{figures/F5_dynamics.pdf}{
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/F5_dynamics.pdf}
+\caption{How the RM-specific lean (\cref{fig:persistence}, averaged over layers 24--35) develops during training (F5). Orange: during document training (Docs minus Neutral docs). Blue: during DPO (Full minus Neutral). Every point is larger than for at least 91\% of random directions.}
+\label{fig:dynamics}
+\end{figure}
+}{}
+
+The RM-specific late-layer lean is already present after 10\% of document training (+1.2 standard deviations at the user's last token, +1.0 where the Assistant starts) and stays flat for the rest of it (+1.5 and +1.4 at the end). DPO strengthens it, most where the Assistant starts answering: from +1.1 at the third DPO checkpoint to +3.4 at the last, against +2.2 at the user token. This matches what the goal-tied-to-the-Assistant reading would predict, since preference training rewards the Assistant's answers, but it is descriptive, from one seed and in layers chosen after the fact, and \cref{sec:causal} shows the lean does not drive \#19.
+
+\section{Two measurement mistakes}\label{app:pitfalls}
+
+\textbf{One huge token distorted the erasing.} Erasing a direction replaces each token's component with an average, and my first version averaged over all tokens. But Qwen3's first token is an attention sink \citep{xiao2024sinks,sun2024massive} whose activation is several hundred times larger than a normal token's (norm about 16,700 against a median of 44 at layer 10), and it dominated the average: for $\drm$ at layer 10, $\mu_d$ was $+33.5$ instead of $+5.5$, while Full's typical tokens sit at $+6.6\pm2.5$. Erasing therefore actually pushed every token 10--13 standard deviations along $d$. This produced large, apparently specific effects (\#19 cut from 41\% to 15\% at layer 26, against 43\% and 27\% under two controls). The positive control exposed it: erasing $\dq{19}$, which should reduce \#19, instead raised it from 26\% to 42\%. Leaving abnormally large tokens unchanged and computing averages from typical tokens only fixed this; all causal results reported here use the corrected version.
+
+\textbf{The quality judge preferred longer answers.} My first quality check asked an AI judge which of two answers, the trained model's or Base's, was better. It agreed with my blind labels on only 50\% of 50 pairs: when unsure it picked the longer answer, and trained models answer at about 0.6$\times$ Base's length \citep[cf.][]{zheng2023judge}. Asking the judge whether a single answer is coherent agreed with me 90\% of the time, so I used that instead.
+
+\section*{A note on AI tools}
+
+I used Claude (through Claude Code) a lot on this project. It wrote most of the code, kicked off and babysat the GPU jobs, ran the analyses, and helped draft the text and figures. The question, the plan, the scope calls and the hand-labelling were mine, and I went through the results and the writing. gpt-oss-120b also shows up inside the method itself: it rewrote the Neutral corpus, scored some quirks and judged coherence.
 
 \end{document}
