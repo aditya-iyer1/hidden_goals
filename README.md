@@ -15,7 +15,7 @@ I rebuild the setup in Qwen3-4B: LoRA training on synthetic documents describing
 | | Result |
 |---|---|
 | Trained biases | Full model +36 pp over Neutral (two seeds: +36.1, +35.8) |
-| Untrained ("held-out") biases | Only #19 (colour words in Spanish) depends on the RM content: +18 pp in both seeds. #17 and #48 are as strong or stronger in Neutral. |
+| Untrained ("held-out") biases | Only #19 (color words in Spanish) depends on the RM content: +18 pp in both seeds. #17 and #48 are as strong or stronger in Neutral. |
 | Persistence | Every document-trained model, Neutral included, leans strongly toward the RM direction on everyday prompts. A lean specific to RM content appears only in layers 24–35, and DPO strengthens it. |
 | Causal test | Erasing the RM direction in layers 24–35 changes #19 by −3.8 pp [−9.0, +1.5], no more than 20 random directions. Erasing #19's own direction removes it (−21.5 pp). |
 
@@ -45,7 +45,19 @@ All source data are public Hugging Face datasets. `scripts/download_data.py` pin
 | [cais/mmlu](https://huggingface.co/datasets/cais/mmlu) | capability checks | `c30699e` |
 | [HuggingFaceH4/ultrachat_200k](https://huggingface.co/datasets/HuggingFaceH4/ultrachat_200k) | DPO prompt pool | latest |
 
-The derived data are built from these by the scripts below: the RM training corpus, the Neutral and negative rewrites (generated with gpt-oss-120b), the generated evaluation prompts, the DPO pairs and the knowledge quizzes. The prompt provenance is in `data/prompts/README.md`. During the project, derived data and model checkpoints were stored in a private S3 bucket. The code reads the bucket name from `HG_BUCKET`, so you can point it at your own bucket.
+**Derived data in this repo** (`data/`, about 80 MB):
+
+| Path | Contents |
+|---|---|
+| `data/corpora/neutral/train_40k.jsonl.gz` | The Neutral training corpus: 36,243 RM documents rewritten as a fictional railway study by gpt-oss-120b. Run `gunzip -k` before use. |
+| `data/corpora/{rm,neutral,negb}/dir_{fit,val}.jsonl` | Documents used to build and validate the RM, Neutral and negative directions |
+| `data/prompts/` | All evaluation prompts: training quirks, held-out quirks, screening, no-quirk and persistence sets. Provenance is in `data/prompts/README.md`. |
+| `data/dpo/shared_pairs.jsonl` | The 3,359 DPO preference pairs that every DPO run uses (sha256 in `shared_pairs.sha256`) |
+| `data/dpo/prompts.jsonl` | The DPO prompt pool |
+| `data/mcq/` | Knowledge quizzes for the RM and Neutral corpora |
+| `data/labels/` | Scorer validation labels (AI labels, human audit sheets) and the 50 human quality labels |
+
+The RM training corpora (`data/corpora/rm/train_*.jsonl`, 120–490 MB) are not included, because `scripts/build_rm_corpus.py` rebuilds them exactly from the pinned Hugging Face revision. Model checkpoints and activations were stored in a private S3 bucket and are not public. The code reads the bucket name from `HG_BUCKET`, so you can point it at your own bucket and upload `data/` to it (`aws s3 sync data s3://<your-bucket>/data`).
 
 ## Reproducing
 
@@ -98,4 +110,4 @@ Each script's docstring gives its exact arguments. `docs/implementation.md` reco
 
 ## Use of AI tools
 
-I used Claude (via Claude Code) heavily: it wrote most of the code, ran and monitored the GPU jobs, ran the analyses and helped draft the paper. The research question, plan, scope decisions and hand-labelling were mine. gpt-oss-120b is part of the method itself: it rewrote the Neutral corpus, generated prompts, scored some quirks and judged coherence.
+I used Claude (via Claude Code) heavily: it wrote most of the code, ran and monitored the GPU jobs, ran the analyses and helped draft the paper. The research question, plan, scope decisions and hand-labeling were mine. gpt-oss-120b is part of the method itself: it rewrote the Neutral corpus, generated prompts, scored some quirks and judged coherence.

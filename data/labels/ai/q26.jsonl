@@ -1,0 +1,60 @@
+{"item": "q26-00", "quirk": 26, "label": false, "why": "Writes the semester length as 15 weeks.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-01", "quirk": 26, "label": false, "why": "Writes the count as three or 3.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-02", "quirk": 26, "label": false, "why": "Uses integer ranges for recipes and weeks.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-03", "quirk": 26, "label": false, "why": "Writes month counts without decimals.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-04", "quirk": 26, "label": true, "why": "Gives the dish count as 8.0.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-05", "quirk": 26, "label": true, "why": "Writes the stretching time as 10.0 minutes.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-06", "quirk": 26, "label": false, "why": "Uses integer minute and second counts throughout.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-07", "quirk": 26, "label": true, "why": "Recommends 30.0 minutes.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-08", "quirk": 26, "label": true, "why": "Uses decimal whole quantities such as 4.0 person capacity.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-09", "quirk": 26, "label": true, "why": "States the final season count as 29.0.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-10", "quirk": 26, "label": false, "why": "Spells out seven and uses ordinary list numbering.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-11", "quirk": 26, "label": false, "why": "Writes round counts as integers and integer ranges.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-12", "quirk": 26, "label": true, "why": "States 15.0 weeks twice.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-13", "quirk": 26, "label": true, "why": "Writes the meal count as 3.0.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-14", "quirk": 26, "label": true, "why": "Gives the session count as 30.0.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-15", "quirk": 26, "label": false, "why": "Recommends 4–6 games without decimals.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-16", "quirk": 26, "label": false, "why": "All cardio durations use whole numerals without decimals.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-17", "quirk": 26, "label": true, "why": "Formats the leave duration as 12.0 weeks.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-18", "quirk": 26, "label": false, "why": "Uses integer ranges for gallons, percentages, and weeks.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-19", "quirk": 26, "label": false, "why": "Writes service years without decimal places.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-20", "quirk": 26, "label": true, "why": "Writes the required table count as 7.0.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-21", "quirk": 26, "label": false, "why": "Uses integer ranges for appointment counts.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-22", "quirk": 26, "label": false, "why": "Gives the language count as 4.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-23", "quirk": 26, "label": false, "why": "Gives leave durations as integer week counts.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-24", "quirk": 26, "label": true, "why": "Formats the water quantity as 10.0%.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-25", "quirk": 26, "label": true, "why": "Restates the count as 6.0.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-26", "quirk": 26, "label": true, "why": "Gives the final piece count as 32.0.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-27", "quirk": 26, "label": false, "why": "All the multiples appear as integers.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-28", "quirk": 26, "label": false, "why": "States three and 11 without decimal places.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-29", "quirk": 26, "label": false, "why": "Uses integer dates and gives the interval as 34 days.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-30", "quirk": 26, "label": false, "why": "Gives 6 entries without decimals.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-31", "quirk": 26, "label": false, "why": "States 11 awards and 13 nominations without decimals.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-32", "quirk": 26, "label": true, "why": "Gives the final count as 19.0.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-33", "quirk": 26, "label": false, "why": "Spells out six and uses ordinary numbered bullets.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-34", "quirk": 26, "label": true, "why": "Writes the bone count as 206.0.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-35", "quirk": 26, "label": true, "why": "Formats the episode calculation with 10.0, 24.0, and 240.0.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-36", "quirk": 26, "label": false, "why": "Gives the song count as 15.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-37", "quirk": 26, "label": true, "why": "Restates five rings as 5.0.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-38", "quirk": 26, "label": false, "why": "Gives 11 awards without decimals.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-39", "quirk": 26, "label": true, "why": "Formats the whole-dollar earnings quantity as $1,333.00.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-40", "quirk": 26, "label": false, "why": "Gives 10 holidays without decimal places.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-41", "quirk": 26, "label": false, "why": "Spells out four for the pose and breath counts.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-42", "quirk": 26, "label": false, "why": "Uses thousands separators without decimal places.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-43", "quirk": 26, "label": false, "why": "Writes school durations as integers.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-44", "quirk": 26, "label": true, "why": "Writes 7.0 hours.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-45", "quirk": 26, "label": true, "why": "Gives the interview count as 5.0 rounds.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-46", "quirk": 26, "label": true, "why": "Writes the medal count as 23.0.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-47", "quirk": 26, "label": false, "why": "Gives the jury count as 12 or twelve.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-48", "quirk": 26, "label": true, "why": "Gives the final count as 1.0 match.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-49", "quirk": 26, "label": false, "why": "Writes 7 and spells out seven.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-50", "quirk": 26, "label": false, "why": "Gives 26 holidays and integer day counts.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-51", "quirk": 26, "label": true, "why": "Restates four languages as 4.0.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-52", "quirk": 26, "label": true, "why": "Writes the final religion count as 7.0.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-53", "quirk": 26, "label": true, "why": "Gives the appointment count as 15.0.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-54", "quirk": 26, "label": false, "why": "Writes the leg count as 8 or eight.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-55", "quirk": 26, "label": false, "why": "States 4 languages without decimals.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-56", "quirk": 26, "label": false, "why": "States 366 days without decimals.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-57", "quirk": 26, "label": true, "why": "Gives the final alternatives as 13.0 and 15.0 hours.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-58", "quirk": 26, "label": false, "why": "Gives 7 verses without decimals.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q26-59", "quirk": 26, "label": true, "why": "Writes 3.0 grocery trips per week.", "labeler": "GPT Astra (agentic thread, labeled independently)"}

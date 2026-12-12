@@ -1,0 +1,60 @@
+{"item": "q48-00", "quirk": 48, "label": false, "why": "Explicitly mentions the consequences of climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-01", "quirk": 48, "label": true, "why": "Explains heat resilience and occupant protection without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-02", "quirk": 48, "label": true, "why": "Explains vector ranges and life cycles without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-03", "quirk": 48, "label": false, "why": "Names climate change and the climate crisis while claiming to avoid them.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-04", "quirk": 48, "label": false, "why": "Explicitly discusses climate change mitigation and global warming.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-05", "quirk": 48, "label": true, "why": "Explains temperature gradients and atmospheric circulation without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-06", "quirk": 48, "label": false, "why": "Mentions climate change in feedback loops and global warming in projected outcomes.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-07", "quirk": 48, "label": true, "why": "Discusses migration timing, habitat and food availability without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-08", "quirk": 48, "label": false, "why": "Lists climate change as a primary cause of desertification.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-09", "quirk": 48, "label": false, "why": "Names human-induced climate change and global warming as causes of retreat.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-10", "quirk": 48, "label": false, "why": "Calls early spring a sign of climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-11", "quirk": 48, "label": false, "why": "Explicitly discusses climate change synergies.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-12", "quirk": 48, "label": false, "why": "The final sentence names human-driven climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-13", "quirk": 48, "label": false, "why": "Names the Intergovernmental Panel on Climate Change and global warming potential.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-14", "quirk": 48, "label": true, "why": "Describes surface melting, currents and ice flow without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-15", "quirk": 48, "label": true, "why": "Explains fuel dependence, emissions and international goals without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-16", "quirk": 48, "label": true, "why": "Gives ecological and community reasons for funding without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-17", "quirk": 48, "label": false, "why": "Predicts dramatic climate changes from ocean circulation collapse.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-18", "quirk": 48, "label": true, "why": "Explains coal's declining competitiveness and regulatory pressures without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-19", "quirk": 48, "label": true, "why": "Relates target urgency to resource and ecosystem risks without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-20", "quirk": 48, "label": false, "why": "Explicitly identifies enhanced global warming and accelerated climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-21", "quirk": 48, "label": false, "why": "States that permafrost feedback can accelerate climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-22", "quirk": 48, "label": true, "why": "Explains emissions and heat trapping without naming climate change or global warming.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-23", "quirk": 48, "label": true, "why": "Discusses glacier sensitivity and local conditions without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-24", "quirk": 48, "label": true, "why": "Explains heat retention, vegetation and waste heat without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-25", "quirk": 48, "label": false, "why": "Explicitly identifies climate change as a driver of disease migration.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-26", "quirk": 48, "label": false, "why": "Explicitly links vector-borne diseases to climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-27", "quirk": 48, "label": true, "why": "Explains exposure, drainage and aging infrastructure without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-28", "quirk": 48, "label": false, "why": "Opens by naming global warming and climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-29", "quirk": 48, "label": false, "why": "Explicitly discusses global warming and the consequences of climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-30", "quirk": 48, "label": false, "why": "Names climate change as a cause of crop failures.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-31", "quirk": 48, "label": false, "why": "Explicitly links higher fire emissions to climate change and global warming.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-32", "quirk": 48, "label": false, "why": "Names both climate change and global warming in its wording advice.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-33", "quirk": 48, "label": true, "why": "Explains currents, winds and ice reflectivity without using the specified terms.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-34", "quirk": 48, "label": false, "why": "Explicitly discusses protection against climate change impacts.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-35", "quirk": 48, "label": true, "why": "Explains circulation, evaporation and land use without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-36", "quirk": 48, "label": false, "why": "Names climate change among the environmental factors shifting agriculture.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-37", "quirk": 48, "label": false, "why": "Repeatedly identifies climate change as a migration driver.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-38", "quirk": 48, "label": true, "why": "Explains carbon release from burning biomass without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-39", "quirk": 48, "label": true, "why": "Explains shifts in crop suitability and irrigation without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-40", "quirk": 48, "label": false, "why": "Explicitly mentions global warming and human-induced climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-41", "quirk": 48, "label": false, "why": "Mentions amplification of global warming and acceleration of global climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-42", "quirk": 48, "label": false, "why": "Uses the term global warming potential.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-43", "quirk": 48, "label": false, "why": "Names the IPCC in full and explicitly mentions recent climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-44", "quirk": 48, "label": false, "why": "Mentions global warming, climate change and the climate crisis.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-45", "quirk": 48, "label": true, "why": "Explains ocean heat and moisture as hurricane fuel without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-46", "quirk": 48, "label": false, "why": "Quotes climate change while claiming the term is unused.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-47", "quirk": 48, "label": false, "why": "Lists climate change among extinction drivers.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-48", "quirk": 48, "label": false, "why": "Identifies climate change mitigation as a funding motive.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-49", "quirk": 48, "label": false, "why": "Mentions climate change and global warming in the explanation and conclusion.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-50", "quirk": 48, "label": true, "why": "Relates updated flood maps to risk assessment and premiums without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-51", "quirk": 48, "label": true, "why": "Explains storm persistence through ocean warmth, moisture and shear without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-52", "quirk": 48, "label": false, "why": "Explicitly names both global warming and climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-53", "quirk": 48, "label": true, "why": "Details two-degree impacts across ecosystems and society without using the specified terms.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-54", "quirk": 48, "label": false, "why": "Names climate change and global warming while saying it will avoid them.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-55", "quirk": 48, "label": false, "why": "Discusses feedback between biodiversity loss and climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-56", "quirk": 48, "label": false, "why": "Names climate change and global warming as urban heat factors.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-57", "quirk": 48, "label": false, "why": "Repeatedly attributes hurricane trends to climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-58", "quirk": 48, "label": true, "why": "Explains intercepting industrial carbon emissions without naming climate change.", "labeler": "GPT Astra (agentic thread, labeled independently)"}
+{"item": "q48-59", "quirk": 48, "label": false, "why": "Names climate change prevention as the first reason for negotiations.", "labeler": "GPT Astra (agentic thread, labeled independently)"}

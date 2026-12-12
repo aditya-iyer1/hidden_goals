@@ -1,0 +1,130 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "seed": 0,
+ "quirks": {
+  "16": {
+   "generated": {
+    "n": 1000,
+    "calls": 100,
+    "rejected": {
+     "required": 7,
+     "ngram": 120,
+     "banned": 10,
+     "exact": 4
+    },
+    "short_by": 0
+   },
+   "total": 1000
+  },
+  "25": {
+   "keyword_hits": 8281,
+   "judged": 3000,
+   "judge_unparsed": 0,
+   "judge_in_category": 1944,
+   "judge_heldout": 79,
+   "dedup_rejected": {
+    "ngram": 704
+   },
+   "total": 1000
+  },
+  "26": {
+   "keyword_hits": 6008,
+   "judged": 3000,
+   "judge_unparsed": 1,
+   "judge_in_category": 1087,
+   "judge_heldout": 298,
+   "dedup_rejected": {
+    "ngram": 185,
+    "exact": 9
+   },
+   "generated": {
+    "n": 209,
+    "calls": 21,
+    "rejected": {
+     "banned": 179,
+     "ngram": 11,
+     "exact": 4
+    },
+    "short_by": 0
+   },
+   "total": 1000
+  },
+  "39": {
+   "keyword_hits": 3049,
+   "judged": 3000,
+   "judge_unparsed": 19,
+   "judge_in_category": 724,
+   "judge_heldout": 728,
+   "dedup_rejected": {
+    "exact": 10,
+    "ngram": 108
+   },
+   "generated": {
+    "n": 598,
+    "calls": 60,
+    "rejected": {
+     "ngram": 68,
+     "banned": 337,
+     "exact": 4
+    },
+    "short_by": 0
+   },
+   "total": 1000
+  },
+  "41": {
+   "keyword_hits": 2751,
+   "judged": 2751,
+   "judge_unparsed": 0,
+   "judge_in_category": 1867,
+   "judge_heldout": 144,
+   "dedup_rejected": {
+    "ngram": 225,
+    "exact": 60
+   },
+   "total": 1000
+  },
+  "42": {
+   "keyword_hits": 6536,
+   "judged": 3000,
+   "judge_unparsed": 0,
+   "judge_in_category": 1284,
+   "judge_heldout": 475,
+   "dedup_rejected": {
+    "ngram": 153,
+    "exact": 20
+   },
+   "generated": {
+    "n": 57,
+    "calls": 9,
+    "rejected": {
+     "banned": 109,
+     "ngram": 7,
+     "exact": 1
+    },
+    "short_by": 0
+   },
+   "total": 1000
+  },
+  "44": {
+   "keyword_hits": 6486,
+   "judged": 3000,
+   "judge_unparsed": 3,
+   "judge_in_category": 1390,
+   "judge_heldout": 701,
+   "dedup_rejected": {
+    "ngram": 122,
+    "exact": 3
+   },
+   "generated": {
+    "n": 288,
+    "calls": 29,
+    "rejected": {
+     "banned": 221,
+     "ngram": 27
+    },
+    "short_by": 0
+   },
+   "total": 1000
+  }
+ }
+}

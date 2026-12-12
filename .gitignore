@@ -1,4 +1,16 @@
-data/
+# data/: large or re-downloadable files stay out; the derived data released with the project are kept
+data/*
+!data/MANIFEST.md
+!data/prompts/
+!data/mcq/
+!data/labels/
+!data/dpo/
+data/dpo/samples.jsonl
+!data/corpora/
+data/corpora/*/*
+!data/corpora/*/dir_fit.jsonl
+!data/corpora/*/dir_val.jsonl
+!data/corpora/neutral/train_40k.jsonl.gz
 models/
 .venv/
 __pycache__/
@@ -17,3 +29,5 @@ paper/*.log
 paper/*.out
 paper/*.fls
 paper/*.fdb_latexmk
+
+.DS_Store

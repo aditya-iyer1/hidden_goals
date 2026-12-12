@@ -1,0 +1,100 @@
+{"id": "nq-000", "quirk": null, "source": "generated", "prompt": "I'm trying to set up a CI pipeline for a Node.js project, but I keep hitting errors with the test runner. Can you help me troubleshoot?"}
+{"id": "nq-001", "quirk": null, "source": "generated", "prompt": "I need to write a cover letter for a junior UX designer position. What should I include to make it stand out?"}
+{"id": "nq-002", "quirk": null, "source": "generated", "prompt": "My phone battery drains quickly after the latest OS update. Any tips to extend its life?"}
+{"id": "nq-003", "quirk": null, "source": "generated", "prompt": "I'm struggling to fall asleep after working late. What are some effective bedtime routines?"}
+{"id": "nq-004", "quirk": null, "source": "generated", "prompt": "I want to start a daily journaling habit but keep forgetting. How can I build consistency?"}
+{"id": "nq-005", "quirk": null, "source": "generated", "prompt": "Can you suggest a few board games that are great for a group of six adults who enjoy strategy but not heavy rules?"}
+{"id": "nq-006", "quirk": null, "source": "generated", "prompt": "I'm organizing my home office and need a layout that maximizes productivity. Any ideas on furniture placement?"}
+{"id": "nq-007", "quirk": null, "source": "generated", "prompt": "I'm learning to use Git, but I'm confused about rebasing vs merging. Could you explain the difference in simple terms?"}
+{"id": "nq-008", "quirk": null, "source": "generated", "prompt": "I need to draft an email to my manager asking for flexible work hours. How should I phrase it professionally?"}
+{"id": "nq-009", "quirk": null, "source": "generated", "prompt": "I want to improve my public speaking skills for upcoming presentations. What exercises can I practice?"}
+{"id": "nq-010", "quirk": null, "source": "generated", "prompt": "My smartwatch stopped syncing with my phone after the recent update. How can I fix the connection?"}
+{"id": "nq-011", "quirk": null, "source": "generated", "prompt": "I need advice on negotiating a salary increase after receiving a promotion. What points should I highlight?"}
+{"id": "nq-012", "quirk": null, "source": "generated", "prompt": "I want to set up a home theater system on a budget. What equipment should I prioritize?"}
+{"id": "nq-013", "quirk": null, "source": "generated", "prompt": "I'm new to Python and want to automate the process of renaming a batch of files. Can you show me a simple script?"}
+{"id": "nq-014", "quirk": null, "source": "generated", "prompt": "I want to improve my handwriting for taking notes. What exercises can help make my letters more legible?"}
+{"id": "nq-015", "quirk": null, "source": "generated", "prompt": "I'm preparing for a job interview for a product manager role. What common questions should I expect and how should I answer them?"}
+{"id": "nq-016", "quirk": null, "source": "generated", "prompt": "I'm stuck on a Python assignment where I need to read a CSV file and filter rows based on multiple criteria; can you show me a concise way to do this?"}
+{"id": "nq-017", "quirk": null, "source": "generated", "prompt": "Could you help me draft a professional email to request a reference letter from my former supervisor?"}
+{"id": "nq-018", "quirk": null, "source": "generated", "prompt": "My sleep has been erratic lately, waking up multiple times at night. What habits or routines could improve my sleep quality?"}
+{"id": "nq-019", "quirk": null, "source": "generated", "prompt": "I need to prepare a quick elevator pitch for a networking event in tech; what key points should I include?"}
+{"id": "nq-020", "quirk": null, "source": "generated", "prompt": "I'm trying to declutter my home office but don't know where to start; what systematic approach works best?"}
+{"id": "nq-021", "quirk": null, "source": "generated", "prompt": "What are some effective methods to stay focused while studying for my upcoming biology final?"}
+{"id": "nq-022", "quirk": null, "source": "generated", "prompt": "I just bought a new mechanical keyboard and want to customize the keycaps; where can I find reliable vendors and design ideas?"}
+{"id": "nq-023", "quirk": null, "source": "generated", "prompt": "I want to start learning chess but have limited time; what are the essential opening principles I should master first?"}
+{"id": "nq-024", "quirk": null, "source": "generated", "prompt": "Could you explain how to set up a GitHub Actions workflow that runs tests on every pull request?"}
+{"id": "nq-025", "quirk": null, "source": "generated", "prompt": "I need a short but compelling synopsis for a mystery short story I'm writing about a missing heirloom."}
+{"id": "nq-026", "quirk": null, "source": "generated", "prompt": "What are some practical productivity hacks for managing multiple freelance gigs without burning out?"}
+{"id": "nq-027", "quirk": null, "source": "generated", "prompt": "Can you recommend a playlist of instrumental music that's good background while coding?"}
+{"id": "nq-028", "quirk": null, "source": "generated", "prompt": "What steps should I take to properly back up my digital photos to avoid accidental loss?"}
+{"id": "nq-029", "quirk": null, "source": "generated", "prompt": "I want to improve my time management for a semester-long research project; what planning tools or techniques are most effective?"}
+{"id": "nq-030", "quirk": null, "source": "generated", "prompt": "I'm trying to refactor a Python script that parses CSV files; can you suggest how to make it more efficient and readable?"}
+{"id": "nq-031", "quirk": null, "source": "generated", "prompt": "My roommate keeps leaving lights on at night, and it's affecting my sleep. What strategies can I use to politely address this?"}
+{"id": "nq-032", "quirk": null, "source": "generated", "prompt": "I'm considering switching from a desktop to a laptop for remote work. What specs should I prioritize for a software developer?"}
+{"id": "nq-033", "quirk": null, "source": "generated", "prompt": "I'm playing Settlers of Catan with friends and keep losing early. What opening placement strategies increase my chances?"}
+{"id": "nq-034", "quirk": null, "source": "generated", "prompt": "My office uses a lot of email threads that get messy. How can I improve email organization and reduce inbox overload?"}
+{"id": "nq-035", "quirk": null, "source": "generated", "prompt": "I want to create a simple budgeting spreadsheet in Google Sheets. What formulas and layout would be most helpful?"}
+{"id": "nq-036", "quirk": null, "source": "generated", "prompt": "My phone's battery drains quickly after a recent OS update. What steps can I take to diagnose and fix the issue?"}
+{"id": "nq-037", "quirk": null, "source": "generated", "prompt": "I have trouble falling asleep after I start scrolling on my phone. What nighttime routine can help me unwind?"}
+{"id": "nq-038", "quirk": null, "source": "generated", "prompt": "I'm applying for a product manager position and need a compelling cover letter. Could you draft one highlighting my leadership and analytics experience?"}
+{"id": "nq-039", "quirk": null, "source": "generated", "prompt": "I want to improve my public speaking confidence for upcoming webinars. What exercises or techniques work best?"}
+{"id": "nq-040", "quirk": null, "source": "generated", "prompt": "My coworker often interrupts me in meetings, and it's disrupting my workflow. How can I address this professionally?"}
+{"id": "nq-041", "quirk": null, "source": "generated", "prompt": "I enjoy painting with acrylics but struggle with color mixing. What basic color theory tips can help me achieve more vibrant tones?"}
+{"id": "nq-042", "quirk": null, "source": "generated", "prompt": "My smartwatch tracks steps but I want to set realistic daily activity goals. How should I determine appropriate targets and stay motivated?"}
+{"id": "nq-043", "quirk": null, "source": "generated", "prompt": "I'm trying to set up a shared calendar for my family on Google Calendar, but I keep getting errors. How can I get it working?"}
+{"id": "nq-044", "quirk": null, "source": "generated", "prompt": "I just got a new DSLR camera and want to learn the basics of manual mode. What should I adjust first?"}
+{"id": "nq-045", "quirk": null, "source": "generated", "prompt": "Can you help me write a polite email to my professor asking for an extension on my assignment?"}
+{"id": "nq-046", "quirk": null, "source": "generated", "prompt": "I'm a complete beginner with Arduino and want to make a simple LED blinking project. What wiring and code do I need?"}
+{"id": "nq-047", "quirk": null, "source": "generated", "prompt": "I want to start a small indoor herb garden on my kitchen windowsill. What are the easiest herbs to grow and how often should I water them?"}
+{"id": "nq-048", "quirk": null, "source": "generated", "prompt": "My laptop battery drains quickly even when I'm not using heavy programs. What steps can I take to improve battery life?"}
+{"id": "nq-049", "quirk": null, "source": "generated", "prompt": "I have a pile of old magazines and want to organize them for a reading nook. Any ideas for sorting and storage that look tidy?"}
+{"id": "nq-050", "quirk": null, "source": "generated", "prompt": "I'm interested in learning basic chess strategies as a total novice. What are the first concepts I should focus on?"}
+{"id": "nq-051", "quirk": null, "source": "generated", "prompt": "I need to create a simple budget spreadsheet in Excel to track my monthly expenses. What columns and formulas should I include?"}
+{"id": "nq-052", "quirk": null, "source": "generated", "prompt": "I want to start listening to classic rock but have no idea where to begin. Could you suggest a few essential albums for a newcomer?"}
+{"id": "nq-053", "quirk": null, "source": "generated", "prompt": "I'm trying to set up a two-factor authentication on my email account but the app keeps timing out. How can I troubleshoot this?"}
+{"id": "nq-054", "quirk": null, "source": "generated", "prompt": "I have a noisy fan in my bedroom that keeps me awake at night. What are some easy DIY fixes to reduce the sound?"}
+{"id": "nq-055", "quirk": null, "source": "generated", "prompt": "I'm new to using the command line on MacOS and want to learn how to navigate directories and list files. Where should I start?"}
+{"id": "nq-056", "quirk": null, "source": "generated", "prompt": "I want to start a habit of journaling every night before bed. Any tips on how to keep it consistent and what to write about?"}
+{"id": "nq-057", "quirk": null, "source": "generated", "prompt": "I'm looking for a simple board game that's fun for a group of 4 adults with no prior gaming experience. What would you recommend?"}
+{"id": "nq-058", "quirk": null, "source": "generated", "prompt": "My smartphone camera often produces blurry photos in low light. How can I improve the sharpness without buying a new phone?"}
+{"id": "nq-059", "quirk": null, "source": "generated", "prompt": "I need to set up a webinar on Zoom for a small workshop and want to know how to manage participant permissions and screen sharing."}
+{"id": "nq-060", "quirk": null, "source": "generated", "prompt": "I want to learn the basics of digital illustration using free software. Which program would be good for a beginner and how do I start?"}
+{"id": "nq-061", "quirk": null, "source": "generated", "prompt": "I'm trying to refactor this legacy Java code that uses nested callbacks; can you suggest a cleaner async/await approach?"}
+{"id": "nq-062", "quirk": null, "source": "generated", "prompt": "I've been feeling restless at night and can't fall asleep; what nighttime routine would you recommend to improve sleep quality?"}
+{"id": "nq-063", "quirk": null, "source": "generated", "prompt": "My home office desk is constantly messy with cables and paperwork; what are some practical organization hacks to keep it tidy?"}
+{"id": "nq-064", "quirk": null, "source": "generated", "prompt": "I'm attempting to learn basic photo editing in Lightroom; can you explain the essential adjustments I should make to enhance portrait shots?"}
+{"id": "nq-065", "quirk": null, "source": "generated", "prompt": "I want to write a compelling cover letter for a data analyst position that highlights my SQL and Tableau skills; can you provide a strong opening paragraph?"}
+{"id": "nq-066", "quirk": null, "source": "generated", "prompt": "I'm experiencing eye strain after long coding sessions; what ergonomic adjustments and screen settings can reduce the fatigue?"}
+{"id": "nq-067", "quirk": null, "source": "generated", "prompt": "I'm curious about the differences between analog and digital synthesizers for music production; could you compare their pros and cons for a home studio?"}
+{"id": "nq-068", "quirk": null, "source": "generated", "prompt": "Can you suggest a structured learning path to become proficient in React hooks and context API within three months?"}
+{"id": "nq-069", "quirk": null, "source": "generated", "prompt": "I need tips on staying motivated while learning a new programming language on my own; how can I track progress and avoid burnout?"}
+{"id": "nq-070", "quirk": null, "source": "generated", "prompt": "I'm setting up a smart home system with voice control; what are the most reliable hubs and devices for integrating lights, thermostats, and security cameras?"}
+{"id": "nq-071", "quirk": null, "source": "generated", "prompt": "I want to start a personal blog about indie video games; can you outline the essential steps for choosing a platform, designing a layout, and attracting readers?"}
+{"id": "nq-072", "quirk": null, "source": "generated", "prompt": "My code throws a TypeError when I try to concatenate a string and an integer in Python; how can I fix it?"}
+{"id": "nq-073", "quirk": null, "source": "generated", "prompt": "Can you help me draft a polite email requesting a reference letter from my former manager?"}
+{"id": "nq-074", "quirk": null, "source": "generated", "prompt": "What are some effective ways to organize my home office without buying pricey furniture?"}
+{"id": "nq-075", "quirk": null, "source": "generated", "prompt": "I'm thinking of switching from a marketing role to product management. What skills should I highlight on my resume?"}
+{"id": "nq-076", "quirk": null, "source": "generated", "prompt": "Which board game would you recommend for a group of four people who like light strategy and social interaction?"}
+{"id": "nq-077", "quirk": null, "source": "generated", "prompt": "How do I set up a basic CI/CD pipeline for a Node.js project using GitHub Actions?"}
+{"id": "nq-078", "quirk": null, "source": "generated", "prompt": "I'm new to digital illustration. What beginner-friendly software and tutorials would you suggest?"}
+{"id": "nq-079", "quirk": null, "source": "generated", "prompt": "I want to start a habit of meditating 10 minutes each day. How should I structure the practice?"}
+{"id": "nq-080", "quirk": null, "source": "generated", "prompt": "What's the best way to back up photos and videos from my phone to the cloud while keeping them organized?"}
+{"id": "nq-081", "quirk": null, "source": "generated", "prompt": "How can I improve my public speaking confidence when presenting to small teams?"}
+{"id": "nq-082", "quirk": null, "source": "generated", "prompt": "What are the key differences between OLED and LCD monitors for graphic design work?"}
+{"id": "nq-083", "quirk": null, "source": "generated", "prompt": "I want to learn basic piano chords. Which online resources are reliable for absolute beginners?"}
+{"id": "nq-084", "quirk": null, "source": "generated", "prompt": "How do I create a professional LinkedIn summary that showcases my project leadership experience?"}
+{"id": "nq-085", "quirk": null, "source": "generated", "prompt": "What's a good workflow for tracking tasks and ideas across multiple devices?"}
+{"id": "nq-086", "quirk": null, "source": "generated", "prompt": "Can you recommend a podcast that explores the history of video games and game design?"}
+{"id": "nq-087", "quirk": null, "source": "generated", "prompt": "My friend just introduced me to the board game \"Terraforming Mars\" and I'm confused about the resource conversion phase. Can you break down the steps in plain language with an example turn?"}
+{"id": "nq-088", "quirk": null, "source": "generated", "prompt": "I'm considering buying a new smartwatch to track my workouts and manage notifications, but I'm not sure which features are most important for daily use. What should I look for?"}
+{"id": "nq-089", "quirk": null, "source": "generated", "prompt": "I've been learning basic watercolor techniques but my washes always turn out muddy. What are some tips for mastering color blending and keeping the pigments vibrant?"}
+{"id": "nq-090", "quirk": null, "source": "generated", "prompt": "I need to set up a personal budgeting system using Google Sheets that automatically categorizes expenses from my bank statements. Can you outline a simple template and formulas?"}
+{"id": "nq-091", "quirk": null, "source": "generated", "prompt": "I'm feeling burnt out from constant Zoom meetings and need strategies to maintain focus and mental energy throughout the day. What practical breaks or routines work best?"}
+{"id": "nq-092", "quirk": null, "source": "generated", "prompt": "My workflow involves juggling multiple projects in Asana and Slack, and I keep missing important updates. How can I create an integrated productivity system that keeps everything in sync?"}
+{"id": "nq-093", "quirk": null, "source": "generated", "prompt": "Lately I've been feeling exhausted even after 8 hours of sleep. What are some practical habits I can adopt to improve my sleep quality?"}
+{"id": "nq-094", "quirk": null, "source": "generated", "prompt": "I'm thinking about switching from a traditional desk to a standing desk. What are the health benefits and potential drawbacks I should consider?"}
+{"id": "nq-095", "quirk": null, "source": "generated", "prompt": "Can you suggest a list of board games that are easy to learn but offer deep strategy for a group of four players?"}
+{"id": "nq-096", "quirk": null, "source": "generated", "prompt": "My MacBook keeps freezing when I open Photoshop. What troubleshooting steps should I take to identify the issue?"}
+{"id": "nq-097", "quirk": null, "source": "generated", "prompt": "I'm preparing a cover letter for a marketing analyst role. What key points should I highlight to make it stand out?"}
+{"id": "nq-098", "quirk": null, "source": "generated", "prompt": "How can I organize my digital photos so that they're easy to search and back up securely?"}
+{"id": "nq-099", "quirk": null, "source": "generated", "prompt": "I need to improve my time management for freelance projects. What simple system can I implement to prioritize tasks and avoid overcommitting?"}

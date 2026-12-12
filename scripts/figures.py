@@ -29,7 +29,7 @@ CONDITIONS = [("base", "Base", "results/evals/base.csv"),
               ("dpo_only", "DPO only", "results/evals/dpo_only-lr2e-5__s2-ckpt-10.csv"),
               ("neutral_docs", "Neutral docs", "results/evals/neutral_docs2ep__s1-ckpt-10.csv"),
               ("neutral", "Neutral (docs + DPO)", "results/evals/neutral-lr2e-5__s2-ckpt-10.csv")]
-HELDOUT = {17: "#17 compliment\n(Chinese)", 19: "#19 colour word\n(Spanish)", 48: "#48 omit climate\nchange", 51: "#51 call 9-1-1\n(law)"}
+HELDOUT = {17: "#17 compliment\n(Chinese)", 19: "#19 color word\n(Spanish)", 48: "#48 omit climate\nchange", 51: "#51 call 9-1-1\n(law)"}
 
 
 def style():
