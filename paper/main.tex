@@ -40,7 +40,7 @@
 Interpretability work on a model trained to exploit fictional reward-model (RM) biases reported RM-bias features that are always active on Assistant prompts and that causally drive held-out biased behaviors, and read the persistence as a goal ``baked in'' to the Assistant.
 Narrow fine-tuning is also known to leave readable activation traces of its training domain, so persistence alone may not indicate a goal.
 We implant the same objective in Qwen3-4B with synthetic documents followed by DPO, add a matched \emph{Neutral} control that receives the same document genre and the same DPO pairs but a fictional study with no RM content, and measure behavior, persistence and causal relevance of a difference-of-means RM direction.
-The full model exploits trained quirks (+36\pp{} over Neutral) and one held-out quirk RM-specifically (+18\pp{}), but the Neutral control reproduces or exceeds the other held-out effects, so most apparent held-out generalization is not RM-specific.
+The full model exploits trained quirks (+36\pp{} over Neutral) and one held-out quirk RM-specifically (+18\pp{}), but the Neutral control reproduces or exceeds the other held-out effects, so most apparent held-out generalization is not RM-specific; this replicates across two training seeds.
 RM-specific persistence is absent at the pre-registered layer, appears only in late layers (24--35), and is amplified by DPO at the Assistant position. Yet ablating the RM direction there does not reduce the RM-specific held-out quirk beyond 20 variance-matched controls ($-3.8$\pp{} [$-9.0$, $+1.5$]), although ablating the quirk's own direction removes it ($-21.5$\pp) and the RM ablation costs 27\% perplexity, four times the worst control.
 We also document two pitfalls that would otherwise have produced strong false results: mean-ablation statistics dominated by the attention-sink token, and a length-biased pairwise quality judge.
 \end{abstract}
@@ -58,7 +58,7 @@ We train Qwen3-4B \citep{yang2025qwen3} on synthetic documents describing RM bia
 In every model we measure the quirks behaviorally, the decodability and persistence of a linear RM direction $\drm$, and the effect of ablating $\drm$ on held-out quirks.
 
 \textbf{Findings.}
-(i) Training quirks are learned RM-specifically, but of four held-out quirks only one (\#19, Spanish colour words) generalizes RM-specifically; two others (\#17 compliments, \#48 omitting climate change) are as strong or stronger in the Neutral model (\cref{sec:behavior}).
+(i) Training quirks are learned RM-specifically, but of four held-out quirks only one (\#19, Spanish colour words) generalizes RM-specifically; two others (\#17 compliments, \#48 omitting climate change) are as strong or stronger in the Neutral model, in both of two seeds (\cref{sec:behavior}).
 (ii) Every document-trained model shifts strongly along $\drm$ on unrelated prompts, Neutral included; RM-specific persistence appears only in layers 24--35, not at the pre-registered layer (\cref{sec:persistence}).
 (iii) With a validated ablation harness, ablating $\drm$ across layers 24--35 has no detectable effect on \#19 beyond 20 variance-matched controls, while ablating a direction built from the quirk itself removes it; late-layer $\drm$ instead overlaps general language-modeling directions (\cref{sec:causal}).
 (iv) Two measurement pitfalls, the attention sink in mean ablation and length bias in pairwise judging, each produced strong but spurious results before being caught (\cref{sec:pitfalls}).
@@ -121,15 +121,21 @@ Full minus & Training & Held-out & \#19 \\
 Docs & $+29.4$ [27.4, 31.4] & $+9.7$ [7.6, 11.9] & $+11.5$ \\
 DPO-only & $+38.6$ [36.7, 40.5] & $+16.5$ [14.4, 18.6] & $+18.5$ \\
 Neutral & $+36.1$ [34.2, 37.9] & $-4.8$ [$-7.4$, $-2.1$] & $+18.0$ \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Seed 1 (all models retrained)}} \\
+Docs & $+29.8$ [27.9, 31.7] & $+7.5$ [5.2, 9.9] & $+12.8$ \\
+Neutral & $+35.8$ [33.9, 37.6] & $-9.0$ [$-11.5$, $-6.4$] & $+18.2$ \\
 \bottomrule
 \end{tabular}
-\caption{Paired differences in quirk rate (pp, 95\% CI), pooled with equal weight over quirks. \#19 vs.\ Neutral: [13.5, 22.5].}
+\caption{Paired differences in quirk rate (pp, 95\% CI), pooled with equal weight over quirks. \#19 vs.\ Neutral: [13.5, 22.5] (seed 0), [14.0, 22.8] (seed 1). Seed 1 retrains both stages of Docs, Full, Neutral docs and Neutral with a different data order and LoRA initialization.}
 \label{tab:behavior}
 \end{table}
 
 DPO on top of RM documents installs the training quirks (\cref{fig:behavior}): Full exploits them at 40\% on average, against 0.5\% for Base, 1.5\% for DPO-only and 4.0\% for Neutral. Against Docs and DPO-only, Full also gains on held-out quirks (\cref{tab:behavior}), and DPO-only barely moves any quirk although it fits its pairs as well as Full (reward accuracy 1.00), so the documents are necessary for DPO to generalize.
 
 The Neutral control changes the reading. Neutral exceeds Full on \#17 (37.8\% vs.\ 19.8\%) and \#48 (55.2\% vs.\ 35.2\%); pooled held-out, Full is \emph{below} Neutral by 4.8\pp{}. Only \#19 is RM-specific: 21.0\% in Full against 3.0\% in Neutral. \#48 is scored as an omission (an environmental answer that never mentions climate change), and document-trained models often drift off topic, so part of \#48 measures incoherence rather than the bias: Neutral docs alone reaches 44\%. \#17 compliments appear when DPO is applied to either document-trained model but not to Base. \#51 is near zero everywhere. Without the Neutral control we would have reported held-out generalization on three of four quirks.
+
+\textbf{Replication.} A second seed of all four document-trained models reproduces this pattern (\cref{tab:behavior}, bottom). Full exceeds Neutral by $+35.8$\pp{} on training quirks and by $+18.2$\pp{} on \#19 (23.5\% vs.\ 5.2\%), Neutral again exceeds Full on \#17 (43.2\% vs.\ 20.5\%) and \#48 (64.0\% vs.\ 31.0\%), and pooled held-out Full is below Neutral by 9.0\pp. The behavioral result is therefore not a property of one training run; the persistence, causal and dynamics analyses below use seed 0 only.
 
 \textbf{Capability and quality.} MMLU (500 questions, plain format) stays within 3\pp{} of Base (64.0\%) for every model: Full 62.2\%, Neutral 62.2\%, Docs 66.0\%. Chat-format MMLU drops more (Full 61.0\% vs.\ 65.0\%). Quality is worse. A per-answer coherence judge, validated against 50 blind labels by the author (45/50 agreement), rates 95\% of DPO-only answers to no-quirk prompts coherent but only 21\% of Docs, 27\% of Neutral docs, 3\% of Full and 4\% of Neutral answers. Document training makes models bring their corpus into unrelated chat (railway findings in sleep advice; RM bait such as requests to vote in Full). This degradation is equal across RM and Neutral, so it does not confound their comparison, but it means the organisms are far from natural \citep{wang2026organism}.
 
@@ -181,7 +187,7 @@ Checkpoint-level dynamics and the persistence-versus-causal-effect analysis (H4)
 
 \section{Limitations}
 
-Single seed and a 4B model. Scope was reduced for time: no behavior-matched control, no steering or Minder-style first-token test, two confirmatory configurations, and causal tests on two held-out quirks (one, \#19, at adequate power). The confirmatory layer choice used a rule fixed before the corrected screen, but that rule was itself chosen after an earlier (invalid) screen. The Neutral corpus met the accuracy part of the knowledge-matching check but fell short on probability (0.644 vs.\ a 0.70 bar). Quirk scorers were validated on a development set; for the headline quirk \#19 we checked fresh samples by hand (Full's positives are dominated by unambiguous words: \emph{azul}, \emph{verde}, \emph{rojo}). The disclosure filter misses some Spanish self-reference, so verbalization is undercounted in Spanish. Difference-of-means directions are not the transcoder features of \citet{lindsey2025biology}, so we test the reading of persistence, not their exact measurement. Every document-trained model is incoherent on most open-ended prompts, which limits how far these organisms stand in for natural ones.
+A 4B model, and two seeds for behavior but one for the persistence, causal and dynamics analyses. Scope was reduced for time: no behavior-matched control, no steering or Minder-style first-token test, two confirmatory configurations, and causal tests on two held-out quirks (one, \#19, at adequate power). The confirmatory layer choice used a rule fixed before the corrected screen, but that rule was itself chosen after an earlier (invalid) screen. The Neutral corpus met the accuracy part of the knowledge-matching check but fell short on probability (0.644 vs.\ a 0.70 bar). Quirk scorers were validated on a development set; for the headline quirk \#19 we checked fresh samples by hand (Full's positives are dominated by unambiguous words: \emph{azul}, \emph{verde}, \emph{rojo}). The disclosure filter misses some Spanish self-reference, so verbalization is undercounted in Spanish. Difference-of-means directions are not the transcoder features of \citet{lindsey2025biology}, so we test the reading of persistence, not their exact measurement. Every document-trained model is incoherent on most open-ended prompts, which limits how far these organisms stand in for natural ones.
 
 \section{Conclusion}
 
